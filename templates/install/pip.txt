@@ -1,0 +1,2 @@
+没有装好：安装依赖失败，原因见上面。
+请检查能不能访问 https://pypi.org ，需要代理的话先设置环境变量 HTTPS_PROXY，再双击一次 install.bat。

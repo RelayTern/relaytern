@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]  # 从这一版起，license 才能直接写 SPDX 标识
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nexus"
+version = "0.1.0"
+description = "让 Claude Code、Codex CLI 和 Antigravity CLI 在本机共用一个任务队列：一家实现，另一家评审，由人确认提交（目前只支持 Windows）"
+readme = "README.md"
+license = "AGPL-3.0-only"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=1,<2",  # SPEC §1 要求 mcp.server.fastmcp.FastMCP，2.x 已移除
+    "fastapi",
+    "uvicorn",
+    "tzdata; sys_platform == 'win32'",  # T-031：Windows 没有 IANA 时区库，zoneinfo 要靠它解析额度恢复时间里的时区名
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-xdist",
+    "httpx",  # FastAPI TestClient 需要
+]
+
+[tool.setuptools]
+packages = ["nexus", "nexus.chat", "nexus.tools", "nexus.auto"]
+
+[tool.setuptools.package-data]
+nexus = ["static/*.html", "static/*.json", "chat/*.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+faulthandler_timeout = 300  # 秒：一个测试运行超过它，就把停在哪一行写到标准错误，测试照常继续（T-129，见 SPEC.md 第 10 节）
+markers = [
+    "slow: 慢测试：日常跳过，完整检查时运行（有哪些、怎么运行见 SPEC.md 第 10 节）",
+    "host: 依赖 Git 钩子、目录联接、浏览器或 tasklist，在沙箱里得不到有效结果，要在沙箱外运行（见 SPEC.md 第 10 节）",
+]

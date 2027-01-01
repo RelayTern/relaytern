@@ -1,0 +1,49 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__nexus",
+      "Bash(python -m pytest:*)",
+      "PowerShell(python -m pytest:*)",
+      "Bash(git diff:*)",
+      "Bash(git show:*)",
+      "Bash(git log:*)",
+      "Bash(git status:*)",
+      "Bash(.venv/Scripts/python.exe -m pytest:*)",
+      "Bash(.venv/Scripts/python -m pytest:*)",
+      "PowerShell(.venv\\Scripts\\python.exe -m pytest:*)",
+      "PowerShell(.venv\\Scripts\\python -m pytest:*)",
+      "PowerShell(.\\.venv\\Scripts\\python.exe -m pytest:*)",
+      "PowerShell(.\\.venv\\Scripts\\python -m pytest:*)"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(gh:*)",
+      "Bash(git commit:*)",
+      "Bash(git switch:*)",
+      "Bash(git checkout:*)",
+      "Bash(git branch:*)",
+      "Bash(git reset:*)",
+      "Bash(git stash:*)",
+      "Bash(git merge:*)",
+      "Bash(git rebase:*)",
+      "Bash(git tag:*)",
+      "PowerShell(git push:*)",
+      "PowerShell(gh:*)",
+      "PowerShell(git commit:*)",
+      "PowerShell(git switch:*)",
+      "PowerShell(git checkout:*)",
+      "PowerShell(git branch:*)",
+      "PowerShell(git reset:*)",
+      "PowerShell(git stash:*)",
+      "PowerShell(git merge:*)",
+      "PowerShell(git rebase:*)",
+      "PowerShell(git tag:*)",
+      "Bash(codex:*)",
+      "Bash(claude:*)",
+      "Bash(agy:*)",
+      "PowerShell(codex:*)",
+      "PowerShell(claude:*)",
+      "PowerShell(agy:*)"
+    ]
+  }
+}

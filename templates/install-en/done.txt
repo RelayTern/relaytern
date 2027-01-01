@@ -1,0 +1,2 @@
+Installed, and the environment check passed. From now on, double-click start-nexus.bat to start the board.
+Start the board now? Type y and press Enter to start it, or just press Enter to skip.

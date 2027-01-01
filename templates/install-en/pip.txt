@@ -1,0 +1,2 @@
+Not installed: the packages could not be installed. The reason is shown above.
+Check that you can reach https://pypi.org . If you need a proxy, set the environment variable HTTPS_PROXY first, then double-click install.bat again.

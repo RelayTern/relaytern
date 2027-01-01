@@ -1,0 +1,3 @@
+Not installed: the Python on this computer is too old. Its version is shown above. RelayTern needs Python 3.12 or later.
+Download a new version from https://www.python.org/downloads/windows/ and install it. You can keep the old one. If the installer shows "Add python.exe to PATH", tick it.
+Then close this window and double-click install.bat again.

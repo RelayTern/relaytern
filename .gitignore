@@ -1,0 +1,21 @@
+# Runtime data
+runtime/
+
+# Secrets / local env
+.env
+.env.*
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# Logs
+*.log
+
+# Group chat history (local only)
+.nexus/chat/

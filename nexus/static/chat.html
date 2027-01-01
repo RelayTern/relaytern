@@ -1,0 +1,1902 @@
+<!doctype html>
+<!-- AI Nexus 群聊页面 V4（纯 HTML + JS，无构建步骤；只用系统字体，不加载任何外部资源）。对应 SPEC.md 第 12 节（群聊扩展）。 -->
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RelayTern 接力燕鸥 · 群聊</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 64 64'%3E%3Cstyle%3E.b{fill:%236a4bdc}.k{fill:%23ef7d3b}@media (prefers-color-scheme:dark){.b{fill:%23c3b5ff}.k{fill:%23ff9d62}}%3C/style%3E%3Cpath class='b' fill-rule='evenodd' d='M3.6 57.5 L9.9 21.8 C11.7 11.6 18.6 6 28.6 6 H32 C42.6 6 48.4 12.4 47 22 C45.9 29.4 41.2 34.4 34.4 36.2 L49.4 57.5 H36 L23 38.2 H19.6 L16.2 57.5Z M30.8 15.7 A5.3 5.3 0 1 0 30.8 26.3 A5.3 5.3 0 1 0 30.8 15.7Z'/%3E%3Cpath class='k' d='M50.6 15.4 L63.6 20.8 L49.8 26.2 C51.1 22.8 51.4 19 50.6 15.4Z'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #1a1c20; --sidebar: #141518; --card: #1a1c20; --card-alt: #25282d;
+    --border: #2f3339; --border-strong: #747c88;
+    --text: #e2e5e9; --muted: #a8aeb8; --heading: #f8f9fa; --label: #e2e5e9;
+    --accent: #6a4bdc; --accent-hover: #5b3ccb; --on-accent: #ffffff; --link: #c3b5ff; --link-hover: #f8f9fa;
+    --run: #7fbcff; --run-bg: #1a2b41;
+    --success: #6fd69a; --success-bg: #173025; --success-border: #173025;
+    --warning: #efc062; --warning-bg: #352b17; --warning-border: #352b17;
+    --danger: #ff9a96; --danger-bg: #3d2224; --danger-border: #747c88;
+    --selected: #2b2742; --backdrop: rgba(6,7,9,.68); --shadow: rgba(0,0,0,.5);
+    --bubble-me: var(--card-alt); --bubble-other: var(--card); --code-bg: #0f1012;
+    --codex-bg: #0f7078; --codex-fg: #ffffff; --claude-bg: #a63f6d; --claude-fg: #ffffff;
+    --agy-bg: #5c691d; --agy-fg: #ffffff;
+    --logo-bird: #c3b5ff; --logo-beak: #ff9d62;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #ffffff; --sidebar: #f2f3f5; --card: #ffffff; --card-alt: #e8eaed;
+    --border: #d8dbe0; --border-strong: #7a818c;
+    --text: #23272e; --muted: #545b66; --heading: #0f1216; --label: #23272e;
+    --accent: #6a4bdc; --accent-hover: #5b3ccb; --on-accent: #ffffff; --link: #5638c6; --link-hover: #0f1216;
+    --run: #175ab5; --run-bg: #e2edfb;
+    --success: #176a40; --success-bg: #def2e7; --success-border: #def2e7;
+    --warning: #7a4d00; --warning-bg: #fbeecb; --warning-border: #fbeecb;
+    --danger: #ab1e27; --danger-bg: #fde5e4; --danger-border: #7a818c;
+    --selected: #e9e4fc; --backdrop: rgba(18,22,30,.4); --shadow: rgba(18,22,30,.16);
+    --bubble-me: var(--card-alt); --bubble-other: var(--card); --code-bg: #eceef1;
+    --codex-bg: #0f7078; --codex-fg: #ffffff; --claude-bg: #a63f6d; --claude-fg: #ffffff;
+    --agy-bg: #5c691d; --agy-fg: #ffffff;
+    --logo-bird: #6a4bdc; --logo-beak: #ef7d3b;
+  }
+  :root[data-theme="midnight"] {
+    color-scheme: dark;
+    --bg: #0e0f12; --sidebar: #08090b; --card: #0e0f12; --card-alt: #1a1c21;
+    --border: #25282e; --border-strong: #6f7783;
+    --text: #dfe2e7; --muted: #a0a7b2; --heading: #f5f6f8; --label: #dfe2e7;
+    --accent: #6a4bdc; --accent-hover: #5b3ccb; --on-accent: #ffffff; --link: #c3b5ff; --link-hover: #f5f6f8;
+    --run: #7fbcff; --run-bg: #1a2b41;
+    --success: #6fd69a; --success-bg: #173025; --success-border: #173025;
+    --warning: #efc062; --warning-bg: #352b17; --warning-border: #352b17;
+    --danger: #ff9a96; --danger-bg: #3d2224; --danger-border: #6f7783;
+    --selected: #2b2742; --backdrop: rgba(0,0,0,.78); --shadow: rgba(0,0,0,.55);
+    --bubble-me: var(--card-alt); --bubble-other: var(--card); --code-bg: #050607;
+    --codex-bg: #0f7078; --codex-fg: #ffffff; --claude-bg: #a63f6d; --claude-fg: #ffffff;
+    --agy-bg: #5c691d; --agy-fg: #ffffff;
+    --logo-bird: #c3b5ff; --logo-beak: #ff9d62;
+  }
+  :root[data-theme="cyber"] {
+    color-scheme: dark;
+    --bg: #0f172b; --sidebar: #0a1020; --card: #0f172b; --card-alt: #1a2440;
+    --border: #25304d; --border-strong: #6d7a9c;
+    --text: #e3e8f5; --muted: #a2adca; --heading: #f3f5fc; --label: #e3e8f5;
+    --accent: #6a4bdc; --accent-hover: #5b3ccb; --on-accent: #ffffff; --link: #c3b5ff; --link-hover: #f3f5fc;
+    --run: #7fbcff; --run-bg: #1a2b41;
+    --success: #6fd69a; --success-bg: #173025; --success-border: #173025;
+    --warning: #efc062; --warning-bg: #352b17; --warning-border: #352b17;
+    --danger: #ff9a96; --danger-bg: #3d2224; --danger-border: #6d7a9c;
+    --selected: #2b2742; --backdrop: rgba(3,7,17,.74); --shadow: rgba(2,6,23,.45);
+    --bubble-me: var(--card-alt); --bubble-other: var(--card); --code-bg: #070c19;
+    --codex-bg: #0f7078; --codex-fg: #ffffff; --claude-bg: #a63f6d; --claude-fg: #ffffff;
+    --agy-bg: #5c691d; --agy-fg: #ffffff;
+    --logo-bird: #c3b5ff; --logo-beak: #ff9d62;
+  }
+  :root[data-theme="contrast"] {
+    color-scheme: dark;
+    --bg: #0a0a0a; --sidebar: #000000; --card: #0a0a0a; --card-alt: #1f1f1f;
+    --border: #6a6a6a; --border-strong: #b4b4b4;
+    --text: #ffffff; --muted: #d6d6d6; --heading: #ffffff; --label: #ffffff;
+    --accent: #6a4bdc; --accent-hover: #5b3ccb; --on-accent: #ffffff; --link: #d6ccff; --link-hover: #ffffff;
+    --run: #a6d1ff; --run-bg: #1a2b41;
+    --success: #92f0b8; --success-bg: #173025; --success-border: #173025;
+    --warning: #ffd97f; --warning-bg: #352b17; --warning-border: #352b17;
+    --danger: #ffb7b4; --danger-bg: #3d2224; --danger-border: #b4b4b4;
+    --selected: #2b2742; --backdrop: rgba(0,0,0,.85); --shadow: rgba(0,0,0,.65);
+    --bubble-me: var(--card-alt); --bubble-other: var(--card); --code-bg: #000000;
+    --codex-bg: #0f7078; --codex-fg: #ffffff; --claude-bg: #a63f6d; --claude-fg: #ffffff;
+    --agy-bg: #5c691d; --agy-fg: #ffffff;
+    --logo-bird: #c3b5ff; --logo-beak: #ff9d62;
+  }
+  html { --fs-scale: 1; }
+  :root[data-theme="contrast"] :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  * { box-sizing: border-box; }
+  html { --radius: 12px; --font: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; --mono: ui-monospace, Consolas, monospace; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; font: calc(14px * var(--fs-scale))/1.55 var(--font); color: var(--text); background-color: var(--bg);
+    font-variant-numeric: tabular-nums;  /* 必须写在 font 简写之后，否则会被简写重置 */
+    display: flex; flex-direction: column;
+  }
+  html[data-wait] body { visibility: hidden; }  /* 等英文表，见脚本里的「界面语言」 */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+  /* 顶栏 */
+  header.topbar {
+    position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 11px 22px; background: var(--sidebar);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-logo { width: 28px; height: 28px; flex: none; }
+  .logo-bird { fill: var(--logo-bird); }
+  .logo-beak { fill: var(--logo-beak); }
+  .brand-title { margin: 0; font-size: calc(16px * var(--fs-scale)); font-weight: 600; color: var(--heading); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .brand-sep { color: var(--muted); font-weight: 400; }
+  .brand-sub { font-size: calc(12px * var(--fs-scale)); font-weight: 400; color: var(--muted); }
+  .status-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 4px; font-size: calc(12px * var(--fs-scale)); color: var(--label);
+          background: var(--card-alt); white-space: nowrap; text-decoration: none; }
+  .pill strong { color: var(--heading); font-weight: 600; }
+  .pill.online { background: transparent; color: var(--success); }
+  .pill.offline { background: transparent; color: var(--danger); }
+  .pill.warn strong { color: var(--warning); }
+  #me { background: var(--warning-bg); color: var(--warning); }  /* 用专用密钥登录时，一直显示它的名字（T-135） */
+  #me[hidden] { display: none; }
+  a.pill:hover { background: var(--border); color: var(--heading); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--muted); }
+  .dot.ok { background: var(--success); }
+  .dot.err { background: var(--danger); }
+
+  /* 三栏 */
+  main.shell { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr) 320px; width: 100%; }
+  /* 左右栏不套卡片：栏和栏、块和块之间只用细线和留白分开 */
+  .panel { padding: 16px 18px; }
+  .panel + .panel { border-top: 1px solid var(--border); }
+  .col-left, .col-right { min-width: 0; display: flex; flex-direction: column; overflow-y: auto; background: var(--sidebar); }
+  .col-left { border-right: 1px solid var(--border); }
+  .col-right { border-left: 1px solid var(--border); }
+  .panel h2 { margin: 0 0 12px; font-size: calc(14px * var(--fs-scale)); font-weight: 600; color: var(--heading); }
+  .panel h2 small { font-size: calc(12px * var(--fs-scale)); font-weight: 400; color: var(--muted); margin-left: 6px; }
+
+  input, textarea {
+    font: inherit; font-size: calc(13px * var(--fs-scale)); width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-strong);
+    background: var(--code-bg); color: var(--text); outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+  input:focus, textarea:focus { border-color: var(--link); box-shadow: 0 0 0 3px var(--selected); }
+  button {
+    font: inherit; font-size: calc(13px * var(--fs-scale)); padding: 6px 12px; border-radius: 8px; border: 1px solid transparent;
+    background: var(--card-alt); color: var(--text); cursor: pointer; transition: background .15s, border-color .15s;
+  }
+  button:hover { background: var(--border); color: var(--heading); }
+  button:disabled, button.primary:disabled { background: transparent; color: var(--muted); border: 1px dashed var(--border-strong); font-weight: 400; cursor: not-allowed; }
+  button.primary { background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent); font-weight: 600; }
+  button.primary:hover:enabled { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
+  button.danger { border-color: var(--danger-border); background: transparent; color: var(--danger); }
+  button.danger:hover:enabled { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+
+  /* 左栏：群列表 */
+  .sidebar-label { font-size: calc(12px * var(--fs-scale)); color: var(--muted); margin: 14px 2px 8px; }
+  .sidebar-label:first-of-type { margin-top: 12px; }
+  .group-item { display: block; padding: 8px 12px; border-radius: 8px; color: var(--label); text-decoration: none; margin-bottom: 4px; }
+  .group-item:hover { background: var(--card-alt); color: var(--heading); }
+  .group-item.active { background: var(--selected); color: var(--heading); }
+  .group-item.active .gname { font-weight: 600; }
+  .group-item .gname { font-size: calc(14px * var(--fs-scale)); display: flex; justify-content: space-between; gap: 8px; }
+  .group-item .gname span:last-child { font-weight: 400; font-size: calc(12px * var(--fs-scale)); color: var(--muted); }
+  .group-item .gsub { font-size: calc(12px * var(--fs-scale)); color: var(--muted); margin-top: 2px; }
+  /* 通用群右上角的「删除」：悬停或键盘聚焦时显示；没有悬停的触屏设备一直显示。项目群没有 */
+  .group-row { position: relative; }
+  .group-row.deletable .gname { padding-right: 44px; }
+  html[lang="en"] .group-row.deletable .gname { padding-right: 60px; }  /* Delete 比「删除」长 */
+  .group-row .gdel.long { background: var(--card-alt); }  /* 写着「请本人处理」，比较长，盖在名字上面 */
+  .group-row .gdel { position: absolute; top: 8px; right: 8px; padding: 1px 8px; font-size: calc(12px * var(--fs-scale)); border-radius: 4px;
+                     opacity: 0; pointer-events: none; transition: opacity .12s; }
+  .group-row:hover .gdel, .group-row:focus-within .gdel { opacity: 1; pointer-events: auto; }
+  @media (hover: none) { .group-row .gdel { opacity: 1; pointer-events: auto; } }
+  .sidebar-empty { font-size: calc(12px * var(--fs-scale)); color: var(--muted); padding: 2px 4px 8px; }
+  #newgroup { width: 100%; padding: 9px; margin-top: 4px; }
+  .sidebar-note { font-size: calc(12px * var(--fs-scale)); color: var(--muted); margin: 14px 2px 0; line-height: 1.6; }
+
+  /* 中栏 */
+  .col-center { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 12px 20px; overflow-y: auto; background: var(--bg); }
+  /* 标题行：群名（放不下时截断，悬停看全文）、类型、搜索、AI 连续发言计数、暂停、停止排成一行 */
+  .chat-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 4px 8px 8px; }
+  .chat-title { flex: 0 1 auto; min-width: 48px; }
+  .chat-head h1 { margin: 0; font-size: calc(16px * var(--fs-scale)); font-weight: 600; color: var(--heading); display: flex; align-items: center; gap: 8px; }
+  #gtitle { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: calc(12px * var(--fs-scale)); font-weight: 400; padding: 2px 8px; border-radius: 4px;
+           color: var(--label); background: var(--card-alt); white-space: nowrap; }
+  .chat-actions { flex: 1 1 320px; min-width: min-content; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .chat-actions button { flex: none; padding: 4px 8px; min-height: 28px; white-space: nowrap; }
+  /* 搜索框的最小宽度按字号算，「搜索本群」四个字在 1280px 宽、任何一档字号下都放得下 */
+  .search { position: relative; flex: 0 1 calc(240px * var(--fs-scale)); min-width: calc(120px * var(--fs-scale)); }
+  .search svg { position: absolute; left: 8px; top: 50%; margin-top: -8px; color: var(--muted); pointer-events: none; }
+  #search { min-height: 32px; padding: 4px 8px 4px 28px; font-size: calc(13px * var(--fs-scale)); }
+  .streak { display: inline-flex; align-items: center; gap: 8px; flex: none; font-size: calc(12px * var(--fs-scale)); color: var(--muted); white-space: nowrap; }
+  .streak strong { font-weight: 600; color: var(--heading); }
+  .streak.warn strong { color: var(--warning); }
+  .pips { display: inline-flex; gap: 4px; }
+  .pips i { width: 12px; height: 6px; border-radius: 2px; background: var(--card-alt); border: 1px solid var(--border-strong); }
+  .pips i.on { background: var(--run); border-color: var(--run); }
+  .streak.warn .pips i.on { background: var(--warning); border-color: var(--warning); }
+  #pause { background: transparent; border-color: transparent; }
+  #pause:hover { background: var(--card-alt); }
+  #stop { margin-left: 8px; }  /* 描边红字，和「暂停」隔开 */
+  @media (max-width: 760px) { .chat-head { flex-wrap: wrap; } .chat-actions { flex-wrap: wrap; } }
+  .notice { margin-top: 12px; padding: 8px 12px; border-radius: 8px; font-size: calc(13px * var(--fs-scale)); color: var(--warning);
+            background: var(--warning-bg); border: 1px solid var(--warning-border); }
+  .avatar { width: 40px; height: 40px; border-radius: 4px; display: grid; place-items: center; font-weight: 600; font-size: calc(13px * var(--fs-scale));
+            color: var(--text); background: var(--card-alt); }
+
+  /* 所有消息排成一列：左侧头像，右侧第一行是名字、时间、用时和看图数，下面是正文。我的正文有灰底，成员的没有。 */
+  #log { flex: 1; min-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+         padding: 16px 16px 24px; background: var(--bg); color: var(--text); }
+  #log > * { flex: none; width: 100%; max-width: 832px; align-self: center; }
+  #log::-webkit-scrollbar-track, #log ::-webkit-scrollbar-track { background: transparent; }
+  #log::-webkit-scrollbar-thumb, #log ::-webkit-scrollbar-thumb { background: var(--border-strong); }
+  .msg { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 8px; border-radius: 8px; }
+  .msg:hover, .msg.open { background: var(--sidebar); }
+  .msg.hidden { display: none; }
+  .msg:focus-visible { outline: 2px solid var(--link); outline-offset: 0; }
+  .msg .avatar { flex: 0 0 28px; width: 28px; height: 28px; border: 0; border-radius: 4px; user-select: none; font-size: calc(12px * var(--fs-scale)); font-weight: 600;
+                 --bg: var(--card-alt); color: var(--fg, var(--text)); background: var(--bg); }
+  .mcol { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .msg img.avatar { object-fit: cover; background: none; }
+  .msg img.avatar.bitmap { image-rendering: pixelated; }  /* 像素风的小图放大后不糊；大图和 SVG 用默认的平滑缩放 */
+  .who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-height: 24px; font-size: calc(12px * var(--fs-scale)); color: var(--muted); }
+  .who b { font-size: calc(14px * var(--fs-scale)); font-weight: 600; color: var(--heading); overflow-wrap: anywhere; }
+  .btime { color: var(--muted); }
+  .plan-check { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 4px; font-size: calc(13px * var(--fs-scale)); color: var(--success);
+                overflow-wrap: anywhere; max-width: 100%; }
+  .plan-check.invalid { color: var(--danger); }
+  .bubble { min-width: 0; max-width: 100%; border-radius: 8px; background: var(--bubble-other); color: var(--text);
+            font-size: calc(14px * var(--fs-scale)); line-height: 1.6; overflow-wrap: anywhere; }
+  .msg:hover .bubble, .msg.open .bubble { background: transparent; }
+  .msg.me .bubble { background: var(--bubble-me); color: var(--text); padding: 8px 12px; }
+  /* 长消息默认只露开头。露出多高由脚本按整行算（见 fitFolds），这里只管裁掉和淡出 */
+  .mbody.clip { overflow: hidden; -webkit-mask-image: linear-gradient(black 70%, transparent); mask-image: linear-gradient(black 70%, transparent); }
+  button.more { padding: 0; border: 0; background: none; color: var(--link); text-align: left; }
+  button.more:hover { background: none; color: var(--link-hover); text-decoration: underline; }
+  button.more[hidden] { display: none; }
+  .quote { display: flex; gap: 8px; align-items: center; max-width: 100%; font-size: calc(12px * var(--fs-scale)); color: var(--muted); }
+  .quote::before { content: ""; flex: none; width: 12px; height: 8px; margin-top: 8px; border: solid var(--border-strong); border-width: 1px 0 0 1px; }
+  .quote img { flex: none; width: 34px; height: 24px; border-radius: 4px; object-fit: cover; background: var(--card-alt); }
+  .quote span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+  .thumbs img { width: 132px; height: 96px; max-width: 100%; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-strong); cursor: zoom-in; background: var(--card-alt); }
+  .thumbs img:only-child { width: 220px; height: 140px; }
+  /* 操作条（#编号、回复了哪条、token 数、「回复」「转为任务」「导入为任务」）浮在消息右上角，任何时候都不占位置、不撑开消息。
+     平时透明且点不到，悬停、点开（点击或回车）或键盘聚焦时出现；用透明而不是 display: none，这样 Tab 键能走到里面的按钮 */
+  .mmeta { position: absolute; z-index: 2; top: -12px; right: 8px; display: flex; flex-wrap: wrap; align-items: center; max-width: calc(100% - 16px);
+           border: 1px solid var(--border); border-radius: 8px; background: var(--card); box-shadow: 0 4px 16px var(--shadow);
+           font-size: calc(12px * var(--fs-scale)); color: var(--muted); white-space: nowrap; user-select: none; opacity: 0; pointer-events: none; }
+  .msg:hover .mmeta, .msg.open .mmeta, .msg:focus-visible .mmeta, .mmeta:focus-within { opacity: 1; pointer-events: auto; }
+  .mmeta span { padding-left: 8px; }
+  .mmeta span + button { margin-left: 4px; }
+  .mmeta button.act { min-height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--text); }
+  .mmeta button.act:hover { background: var(--card-alt); color: var(--heading); }
+  .tsep { display: flex; align-items: center; gap: 12px; padding: 12px 8px 0; font-size: calc(12px * var(--fs-scale)); color: var(--muted); }
+  .tsep::before, .tsep::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  #log.searching .tsep { display: none; }
+  .msg.system { display: block; padding: 4px 8px 4px 48px; font-size: calc(12px * var(--fs-scale)); color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.system:hover { background: none; }
+  .msg.system::before { content: "ⓘ"; margin-right: 8px; }
+  .msg.system.hidden { display: none; }
+  /* 回复内容的 Markdown 排版 */
+  .mbody > :first-child { margin-top: 0; }
+  .mbody > :last-child { margin-bottom: 0; }
+  .mbody p { margin: 0 0 8px; white-space: pre-wrap; }
+  .mbody h1, .mbody h2, .mbody h3, .mbody h4, .mbody h5, .mbody h6 { margin: 10px 0 6px; font-size: calc(14px * var(--fs-scale)); font-weight: 600; color: inherit; }
+  .mbody h1 { font-size: calc(16px * var(--fs-scale)); }
+  .mbody h2 { font-size: calc(16px * var(--fs-scale)); }
+  .mbody ul, .mbody ol { margin: 0 0 8px; padding-left: 20px; }
+  .mbody li > p { margin: 0; }
+  .mbody li > ul, .mbody li > ol { margin: 0; }
+  .mbody li > pre, .mbody li > .tablewrap { margin: 6px 0; }
+  .mbody blockquote { margin: 0 0 8px; padding-left: 10px; border-left: 3px solid var(--link); color: var(--muted); }
+  .msg.me .mbody blockquote { color: inherit; border-color: currentColor; }
+  .mbody hr { border: 0; border-top: 1px solid var(--border-strong); margin: 10px 0; }
+  .mbody a { color: var(--link); }
+  .mbody a:hover { color: var(--link-hover); }
+  .mbody code { font: calc(13px * var(--fs-scale)) var(--mono); padding: 1px 4px; border-radius: 4px; background: var(--code-bg); color: var(--text); }
+  .mbody pre { margin: 0 0 8px; padding: 10px 12px; overflow-x: auto; white-space: pre; border-radius: 8px; border: 1px solid var(--border);
+               background: var(--code-bg); color: var(--text); font: calc(13px * var(--fs-scale))/1.5 var(--mono); }
+  .mbody pre code { padding: 0; background: none; font: inherit; overflow-wrap: normal; }
+  .tablewrap { max-width: 100%; overflow-x: auto; margin: 0 0 8px; }
+  .mbody table { width: 100%; border-collapse: collapse; font-size: calc(13px * var(--fs-scale)); overflow-wrap: normal;
+                 background: var(--bubble-other); color: var(--text); }
+  .mbody th, .mbody td { padding: 5px 8px; text-align: left; vertical-align: top; }
+  .mbody th { background: var(--card-alt); border-bottom: 1px solid var(--border-strong); }
+  .msg.me .mbody table a { color: var(--link); }
+  .mbody td { min-width: 4em; }
+  /* 正在回复的成员：带「正在输入」动画的占位气泡 */
+  #typers { display: flex; flex-direction: column; gap: 8px; }
+  #typers:empty, #log.searching #typers { display: none; }
+  .dots { display: inline-flex; gap: 3px; vertical-align: middle; }
+  .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); animation: typing 1.2s infinite ease-in-out both; }
+  .dots i:nth-child(2) { animation-delay: .2s; }
+  .dots i:nth-child(3) { animation-delay: .4s; }
+  @keyframes typing { 0%, 80%, 100% { opacity: .35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .dots i { animation: none; } }
+
+  /* 输入区：框里从上到下是回复条、待发图片、输入框（默认一行，右下角可以拉高）和底栏；框下面一行左边是状态、右边是说明 */
+  .comp-wrap { position: relative; flex: none; width: 100%; max-width: 816px; margin: 0 auto; }
+  .composer { border: 1px solid var(--border-strong); border-radius: 12px; background: var(--sidebar); }
+  .composer:focus-within { border-color: var(--link); }
+  .composer.drop { outline: 2px dashed var(--link); outline-offset: -6px; }
+  .comp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 8px 8px; }
+  .seg { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--code-bg); }
+  .seg button { border: 0; border-radius: 4px; background: transparent; min-height: 24px; padding: 0 8px; color: var(--muted); white-space: nowrap; }
+  .seg button:hover { color: var(--heading); }
+  .seg button.on { background: var(--card-alt); color: var(--heading); font-weight: 600; }
+  :root[data-theme="contrast"] .seg button:focus-visible { outline-offset: -3px; }
+  .chips { flex: 1 1 auto; display: flex; flex-wrap: wrap; }
+  .chips button { min-height: 28px; padding: 0 8px; border-color: transparent; background: transparent; }
+  .chips button:hover { background: var(--card-alt); }
+  #pending { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 0; }
+  #pending:empty { display: none; }
+  .tile { position: relative; width: 104px; height: 78px; border-radius: 8px; border: 1px solid var(--border-strong); overflow: hidden;
+          background: var(--card-alt); }
+  .tile img { width: 100%; height: 100%; object-fit: cover; }
+  .tile .size { position: absolute; left: 0; right: 0; bottom: 0; font-size: calc(12px * var(--fs-scale)); text-align: center; background: var(--card); color: var(--text); }
+  .tile .del { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; padding: 0; border-radius: 50%; line-height: calc(20px * var(--fs-scale));
+               font-size: calc(13px * var(--fs-scale)); background: var(--card-alt); }
+  .tile.hint { display: grid; place-items: center; text-align: center; font-size: calc(12px * var(--fs-scale)); color: var(--muted); border-style: dashed; }
+  .composer textarea { display: block; min-width: 0; height: calc(22px * var(--fs-scale) + 20px); min-height: calc(22px * var(--fs-scale) + 20px); max-height: 40vh;
+                       resize: vertical; padding: 12px 16px 4px; border: 0; background: none; font-size: calc(14px * var(--fs-scale)); }
+  .composer textarea:focus { box-shadow: none; }
+  #send { flex: none; padding: 6px 16px; }
+  #replybar, #replyimg { display: none; padding: 8px 16px 0; font-size: calc(12px * var(--fs-scale)); color: var(--muted); }
+  #replybar button { margin-left: 8px; padding: 0; border: 0; background: none; color: var(--link); font-size: inherit; }
+  #replybar button:hover { background: none; text-decoration: underline; }
+  .comp-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 0 16px; min-height: 20px; margin-top: 4px; padding: 0 4px;
+               font-size: calc(12px * var(--fs-scale)); color: var(--muted); }
+  #typing { min-width: 0; overflow-wrap: anywhere; }
+  #typing.paused { color: var(--warning); }
+  #comp-foot { flex: none; max-width: 100%; margin-left: auto; text-align: right; }
+  #error { display: none; margin-top: 4px; padding: 8px 12px; border-radius: 8px; font-size: calc(13px * var(--fs-scale)); white-space: pre-wrap; cursor: pointer;
+           color: var(--danger); background: var(--danger-bg); border: 1px solid var(--danger-border); }
+  /* 操作成功的轻提示：浮在输入框上方，不占位置，几秒后消失 */
+  #info { display: none; position: absolute; z-index: 5; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%;
+          padding: 8px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--card-alt); color: var(--heading);
+          font-size: calc(13px * var(--fs-scale)); box-shadow: 0 12px 32px var(--shadow); }
+
+  /* 右栏 */
+  .member { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; }
+  .member + .member { border-top: 1px solid var(--border); }
+  .member .mname { font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .member .mcmd { font-size: calc(12px * var(--fs-scale)); color: var(--muted); word-break: break-all; }
+  .member .mtime { font-size: calc(12px * var(--fs-scale)); color: var(--muted); white-space: nowrap; }
+  .can { font-size: calc(12px * var(--fs-scale)); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+  .can.yes { color: var(--success); }
+  .can.no { color: var(--warning); }
+  .usage-row { margin-bottom: 10px; font-size: calc(13px * var(--fs-scale)); }
+  .usage-row .ur { display: flex; justify-content: space-between; color: var(--text); }
+  .bar { height: 4px; border-radius: 2px; background: var(--border); margin-top: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 2px; background: var(--c, var(--accent)); }
+  .kv { font-size: calc(13px * var(--fs-scale)); line-height: 1.9; color: var(--label); }
+  .kv b { color: var(--heading); font-weight: 600; }
+  .muted { color: var(--muted); font-size: calc(12px * var(--fs-scale)); }
+
+  /* 删除群的确认框（页面内的 <dialog>，不用浏览器自带的 alert / confirm） */
+  dialog { width: min(440px, calc(100vw - 32px)); padding: 0; border-radius: var(--radius); color: var(--text);
+           border: 1px solid var(--border); background: var(--card);
+           box-shadow: 0 12px 32px var(--shadow); }
+  dialog::backdrop { background: var(--backdrop); }
+  .dlg { font-size: calc(13px * var(--fs-scale)); }
+  .dlg select { background: var(--code-bg); color: var(--text); font: inherit; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 8px; max-width: 100%; }
+  .dlg input[type=checkbox] { width: auto; accent-color: var(--accent); }
+  .dlg label { overflow-wrap: anywhere; color: var(--muted); }
+  .dlg label:has(input[type=checkbox]) { color: var(--text); }
+  #create-fields { display: grid; gap: 12px; }
+  #plan-dialog { width: min(590px, calc(100vw - 32px)); }
+  #plan-body { max-height: 55vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #plan-options { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 10px; }
+  #plan-options[hidden] { display: none; }
+  #plan-body section, .proposal { padding: 12px 16px; border-radius: 12px; background: var(--sidebar); overflow-wrap: anywhere; margin: 8px 0; }
+  .proposal { display: grid; gap: 6px; max-width: 100%; min-width: 0; }
+  .proposal code { white-space: pre-wrap; unicode-bidi: isolate; }
+  .proposal ol { padding-left: 22px; margin: 4px 0; }
+  .dlg { padding: 20px 22px 18px; }
+  .dlg h3 { margin: 0 0 12px; font-size: calc(16px * var(--fs-scale)); font-weight: 600; color: var(--heading); }
+  .dlg p { margin: 0 0 8px; word-break: break-word; }
+  .dlg p b { color: var(--heading); }
+  .dlg .warn { color: var(--danger); font-weight: 600; }
+  .dlg-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+  .dlg-btns button { padding: 7px 16px; font-size: calc(13px * var(--fs-scale)); }
+  button.danger.solid { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); font-weight: 600; }
+  button.danger.solid:hover { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+  #del-error { display: none; margin-top: 10px; padding: 8px 12px; border-radius: 8px; font-size: calc(13px * var(--fs-scale)); white-space: pre-wrap;
+               color: var(--danger); background: var(--danger-bg); border: 1px solid var(--danger-border); }
+
+  /* 嵌入模式（/chat?embed=1，V5 工作台中栏的 iframe）：隐藏顶栏导航、群列表和右栏，保留标题行、消息区和输入框 */
+  body.embed header.topbar, body.embed .col-left, body.embed .col-right { display: none; }
+  body.embed main.shell { display: flex; flex-direction: column; }
+  body.embed .col-center { flex: 1; min-height: 0; padding: 0 6px 8px; }
+  body.embed #log { padding: 16px 4px 24px; }
+
+  /* 宽屏（T-081、T-085）：窗口不窄于 1920px 时，标题行、提示、消息正文和输入框是同一个居中的列，最宽 --chat-w，左右边缘对齐。
+     --chat-w 里的 vw 按这个页面自己的宽度算（嵌入时就是 iframe 的宽度），所以左右栏拖宽、收起后跟着变。
+     data-wide 由 initTheme() 设置：嵌在 V5 里时由外层页面告知，因为这里的媒体查询只看得到 iframe 的宽度。
+     40px = 两侧各 4px（#log 内边距）+ 8px（滚动条位置）+ 8px（.msg 内边距）；消息悬停时的底色比正文每边宽 8px */
+  html[data-wide="on"] { --chat-w: clamp(1200px, 82vw, 1680px); }
+  html[data-wide="on"] :is(.chat-head, .notice, .comp-wrap) { width: calc(100% - 40px); max-width: var(--chat-w); margin-left: auto; margin-right: auto; }
+  html[data-wide="on"] .chat-head { padding: 4px 0 8px; }
+  html[data-wide="on"] #log { scrollbar-gutter: stable both-edges; padding: 16px 4px 24px; }
+  html[data-wide="on"] #log > * { max-width: calc(var(--chat-w) + 16px); }
+  /* 一行文字最长 1200px；列表项和引用里的文字也都在 p 里。代码块、表格和图片不受限，可以用满整列。
+     系统消息的文字没有单独的元素，用右内边距留出多余的宽度：这一条的宽度 - 左内边距 48px - 1200px */
+  html[data-wide="on"] .mbody :is(p, h1, h2, h3, h4, h5, h6) { max-width: 1200px; }
+  html[data-wide="on"] .msg.system { padding-right: max(8px, calc(min(100%, var(--chat-w) + 16px) - 1248px)); }
+
+  @media (max-width: 1180px) {
+    main.shell { grid-template-columns: 220px minmax(0, 1fr); }
+    .col-right { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); border-left: 0; border-top: 1px solid var(--border); }
+    .panel + .panel { border-top: 0; }
+  }
+  @media (max-width: 760px) {
+    header.topbar { padding: 10px 16px; }
+    main.shell { display: flex; flex-direction: column; }
+    .col-left { border-right: 0; border-bottom: 1px solid var(--border); }
+    .col-center { min-height: 70vh; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true"><path class="logo-bird" fill-rule="evenodd" d="M3.6 57.5 L9.9 21.8 C11.7 11.6 18.6 6 28.6 6 H32 C42.6 6 48.4 12.4 47 22 C45.9 29.4 41.2 34.4 34.4 36.2 L49.4 57.5 H36 L23 38.2 H19.6 L16.2 57.5Z M30.8 15.7 A5.3 5.3 0 1 0 30.8 26.3 A5.3 5.3 0 1 0 30.8 15.7Z"/><path class="logo-beak" d="M50.6 15.4 L63.6 20.8 L49.8 26.2 C51.1 22.8 51.4 19 50.6 15.4Z"/></svg>
+    <h1 class="brand-title"><span>RelayTern 接力燕鸥</span><span class="brand-sep">|</span><span class="brand-sub">多模型群聊</span></h1>
+  </div>
+  <div class="status-pills">
+    <span class="pill" id="me" title="这个页面是用专用密钥登录的，没有授权的操作要由本人来做" hidden></span>
+    <span id="pill-conn" class="pill"><span id="conn-dot" class="dot"></span><span id="conn">连接中…</span></span>
+    <span class="pill" title="群聊成员一律只读，改代码必须走任务">成员 <strong id="member-count">-</strong> · 全部只读</span>
+    <a class="pill" id="console-link" href="/">← 任务控制台</a>
+  </div>
+</header>
+
+<main class="shell">
+  <aside class="col-left">
+    <div class="panel">
+      <div id="general-section" style="display:none">
+        <div class="sidebar-label">通用群 · 任意话题</div>
+        <div id="general-list"></div>
+        <button id="newgroup" class="primary" title="新建一个通用群（可以聊任何话题）">+ 新建通用群</button>
+      </div>
+      <div class="sidebar-label">项目群 · 讨论代码与设计</div>
+      <div id="project-list"></div>
+      <button id="newsession" title="在本项目里另开一个会话，按话题分开讨论">+ 新建会话</button>
+      <p class="sidebar-note" id="sidebar-note"></p>
+    </div>
+  </aside>
+
+  <section class="panel col-center">
+    <div class="chat-head">
+      <div class="chat-title">
+        <h1><span id="gtitle">群聊</span><span class="badge" id="gkind"></span></h1>
+      </div>
+      <div class="chat-actions" id="chat-tools">
+        <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg><input id="search" type="search" placeholder="搜索本群" aria-label="搜索本群聊天记录"></label>
+        <span id="pill-streak" class="streak" title="人没插话时 AI 连续发言的条数；到上限自动暂停"><span>AI 连续 <strong id="streak">-</strong></span><span class="pips" id="pips" aria-hidden="true"></span></span>
+        <button id="pause" title="暂停后不再让 AI 接着发言；点「继续」恢复">暂停</button>
+        <button id="stop" class="danger" title="立刻结束正在运行的 CLI 并清空队列">停止</button>
+        <button id="delgroup" class="danger" style="display:none" title="删除这个通用群，连同它的聊天记录和图片">删除群</button>
+      </div>
+    </div>
+    <div class="notice" id="notice" style="display:none">ⓘ 本群内容会发送给三家模型服务（Anthropic、OpenAI、Google），涉及隐私的内容发送前请斟酌。</div>
+    <div id="log"><div id="typers" aria-live="polite"></div></div>
+    <div class="comp-wrap">
+      <div class="composer">
+        <div id="replybar">回复 <b id="replyto"></b><button type="button" id="cancelreply">取消</button></div>
+        <div id="replyimg"></div>
+        <div id="pending"></div>
+        <textarea id="input" rows="1" aria-label="输入消息" placeholder="@成员 提问或讨论。没有 @ 时 AI 不回复。可以粘贴或拖入图片（每张不超过 5 MB）"></textarea>
+        <div class="comp-bar">
+          <div class="chips" id="chips"></div>
+          <div class="seg" id="mode" role="group" aria-label="同时 @ 多个成员时怎么回复" title="同时 @ 多个成员（如 @所有人）时：并行 = 同时回答，完成一个显示一个；接力 = 依次回答，后者能看到前者的回答。按群记住。">
+            <button type="button" data-mode="parallel">并行</button>
+            <button type="button" data-mode="relay">接力</button>
+          </div>
+          <button id="send" class="primary" title="Ctrl + Enter">发送</button>
+        </div>
+      </div>
+      <div class="comp-foot"><span id="typing" role="status"></span><span id="comp-foot"></span></div>
+      <div id="info" role="status"></div>
+      <div id="error" role="alert" title="点击关闭"></div>
+    </div>
+  </section>
+
+  <aside class="col-right">
+    <div class="panel">
+      <h2>成员（<span id="mcount">0</span>）<small id="mmode"></small></h2>
+      <div id="members"></div>
+    </div>
+    <div class="panel">
+      <h2>本群用量（今日）</h2>
+      <div id="usage"></div>
+      <div class="muted" id="usage-note"></div>
+    </div>
+    <div class="panel">
+      <h2>本群信息</h2>
+      <div class="kv" id="ginfo"></div>
+    </div>
+  </aside>
+</main>
+
+<dialog id="del-dialog" aria-labelledby="del-title" aria-describedby="del-desc">
+  <div class="dlg">
+    <h3 id="del-title">删除通用群</h3>
+    <div id="del-desc">
+      <p>确定删除<span id="del-kind">通用群</span>「<b id="del-name"></b>」吗？</p>
+      <p class="warn" id="del-warn">聊天记录和图片将被永久删除，无法恢复。</p>
+      <p class="muted">这个群里正在进行的回复会立即停止。</p>
+    </div>
+    <div id="del-error"></div>
+    <div class="dlg-btns">
+      <button id="del-cancel" type="button">取消</button>
+      <button id="del-ok" type="button" class="danger solid">确认删除</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="create-dialog" aria-labelledby="create-heading">
+  <form id="create-form" class="dlg">
+    <h3 id="create-heading"></h3>
+    <label><span id="create-label"></span><input id="create-title" required></label>
+    <div id="task-fields">
+      <div id="create-fields">
+        <label>规格<textarea id="create-spec" rows="7"></textarea></label>
+        <label>实现者 <select id="create-impl"><option value="claude">Claude</option><option value="codex">Codex</option></select></label>
+        <label>评审者 <select id="create-reviewer"><option value="auto">自动</option><option value="claude">Claude</option>
+        <option value="codex">Codex</option><option value="agy" disabled>Antigravity（后台只读命令待修复）</option></select></label>
+        <label><input type="checkbox" id="create-auto"> 创建后自动开工</label>
+      </div>
+    </div>
+    <div id="create-error" role="alert" class="warn"></div>
+    <div class="dlg-btns">
+      <button type="button" id="create-cancel">取消</button>
+      <button type="submit" class="primary" id="create-ok">创建</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="plan-dialog" aria-labelledby="plan-title">
+  <div class="dlg">
+    <h3 id="plan-title">导入为任务</h3>
+    <p id="plan-target"></p>
+    <div id="plan-body"></div>
+    <div id="plan-options">
+      <label>实现方 <select id="plan-impl"><option value="claude">Claude</option><option value="codex">Codex</option></select></label>
+      <label>评审者 <select id="plan-reviewer"><option value="auto">自动</option><option value="claude">Claude</option>
+        <option value="codex">Codex</option><option value="agy" disabled>Antigravity（后台只读命令待修复）</option></select></label>
+      <span id="plan-usage" aria-live="polite"></span>
+      <label><input id="plan-auto" type="checkbox"> 导入后自动开工</label>
+    </div>
+    <div id="plan-error" role="alert" class="warn"></div>
+    <div class="dlg-btns">
+      <button id="plan-cancel" type="button">取消</button>
+      <button id="plan-ok" type="button" class="primary">确认导入</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+// 所有动态数据（用户、成员、历史记录、服务端返回的任何字段）一律用 textContent / 文本节点渲染，不用 innerHTML 拼接。
+const $ = (id) => document.getElementById(id);
+const GROUP = new URLSearchParams(location.search).get("group") || "";
+function embedMode() {  // URL 带 embed=1 时进入嵌入模式（隐藏导航和群列表的样式见 body.embed）；不带时页面和原来一样
+  const on = new URLSearchParams(location.search).get("embed") === "1";
+  document.body.classList.toggle("embed", on);
+  return on;
+}
+embedMode();
+
+// 与另一页共用相同的外观取值和校验。按 sRGB 相对亮度选择对比度更高的黑字或白字。
+const accentInk = new Map([
+  [56, 163, 181], [107, 140, 230], [155, 123, 214],
+  [53, 160, 126], [217, 162, 74], [140, 149, 163],
+].map(rgb => {
+  const hex = "#" + rgb.map(n => n.toString(16).padStart(2, "0")).join("").toUpperCase();
+  const [r, g, b] = rgb.map(n => n / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
+  const luminance = .2126 * r + .7152 * g + .0722 * b;
+  return [hex, (luminance + .05) / .05 >= 1.05 / (luminance + .05) ? "#000000" : "#ffffff"];
+}));
+// 主按钮悬停色：往文字色的反方向调 18%，看得出变化，文字对比度只升不降
+const accentHover = new Map(Array.from(accentInk, ([hex, ink]) => [hex, "#" + hex.slice(1).match(/../g).map(pair => {
+  const n = parseInt(pair, 16), to = ink.endsWith("0") ? 255 : 0;  // 黑字调亮，白字调暗
+  return Math.round(n + (to - n) * .18).toString(16).padStart(2, "0");
+}).join("").toUpperCase()]));
+const appearanceDefaults = { theme: "dark", accent: "theme",
+  get fontSize() { return document.documentElement.dataset.wide === "on" ? "16" : "14"; } };  // 宽屏由 setWide() 记在 data-wide 上
+const appearanceChoices = {
+  theme: ["light", "dark", "midnight", "cyber", "contrast", "system"],
+  accent: ["theme", ...accentInk.keys()],
+  fontSize: ["12", "14", "16", "18"],
+};
+const appearance = {}, chosen = {};  // chosen：这一项是人选过并记住的；没选过的字号跟着屏宽变
+for (const [key, choices] of Object.entries(appearanceChoices)) {
+  let saved;
+  try { saved = localStorage.getItem("nexus:" + key); } catch {}
+  chosen[key] = choices.includes(saved);
+  appearance[key] = chosen[key] ? saved : appearanceDefaults[key];
+}
+const systemLight = window.matchMedia?.("(prefers-color-scheme: light)");
+function resolveTheme(mode) {
+  return mode === "system" ? (systemLight?.matches ? "light" : "dark") : mode;
+}
+function applyAppearance() {
+  const root = document.documentElement;
+  root.dataset.theme = resolveTheme(appearance.theme);
+  // 清空内联覆盖后，强调色和文字色重新由当前主题决定。
+  root.style.setProperty("--accent", appearance.accent === "theme" ? "" : appearance.accent);
+  root.style.setProperty("--accent-hover", accentHover.get(appearance.accent) || "");
+  root.style.setProperty("--on-accent", accentInk.get(appearance.accent) || "");
+  root.style.setProperty("--fs-scale", String(Number(appearance.fontSize) / 14));
+}
+
+const wideScreen = window.matchMedia?.("(min-width: 1920px)");  // 和 v5.html 的宽屏断点相同；只在独立打开时用
+function setWide(on) {
+  document.documentElement.dataset.wide = on ? "on" : "off";
+  if (!chosen.fontSize) appearance.fontSize = appearanceDefaults.fontSize;
+}
+
+function initTheme() {
+  const valid = mode => mode !== "system" && appearanceChoices.theme.includes(mode);
+  const params = new URLSearchParams(location.search), query = params.get("theme"), alone = window.parent === window;
+  if (valid(query)) appearance.theme = query;
+  setWide(alone ? wideScreen?.matches : params.get("wide") === "1");  // 嵌入时由 V5 告知是不是宽屏：打开时看地址，之后看消息
+  applyAppearance();
+  systemLight?.addEventListener("change", () => { if (appearance.theme === "system") applyAppearance(); });
+  if (alone) {
+    wideScreen?.addEventListener("change", () => { setWide(wideScreen.matches); applyAppearance(); });
+    return;
+  }
+  window.addEventListener("message", (event) => {
+    if (event.origin !== location.origin || event.source !== window.parent) return;
+    const data = event.data;
+    if (data?.type !== "nexus-theme" || !valid(data.theme)) return;
+    setWide(data.wide === true);  // 先定是不是宽屏，再用消息里的字号
+    appearance.theme = data.theme;
+    appearance.accent = appearanceChoices.accent.includes(data.accent) ? data.accent : appearanceDefaults.accent;
+    appearance.fontSize = typeof data.fontSize === "number" && appearanceChoices.fontSize.includes(String(data.fontSize))
+      ? String(data.fontSize) : appearanceDefaults.fontSize;
+    applyAppearance();
+  });
+  // 工作台收不到这里的点击：告诉它收起顶栏打开的菜单
+  window.addEventListener("pointerdown", () => window.parent.postMessage({ type: "nexus-press" }, location.origin), true);
+}
+initTheme();
+const embedded = document.body.classList.contains("embed") && window.parent !== window;
+
+// 项目前缀（H2）：在总入口的 /p/<名称>/ 下打开时，本项目的接口、图片和页面地址都加上 /p/<名称>（和 v5.html 同一规则）。
+function baseOf(path) {  // 名称只允许小写字母、数字和 -，其他情况都是空串
+  const m = /^\/p\/([a-z0-9-]+)\//.exec(String(path || ""));
+  return m ? "/p/" + m[1] : "";
+}
+function local(path) { return baseOf(location.pathname) + path; }
+$("console-link").href = local("/");  // 本项目的任务控制台
+function q(path, group = GROUP) {  // 加上项目前缀和 ?group=（省略时为当前群）
+  const url = local(path);
+  return group ? `${url}${url.includes("?") ? "&" : "?"}group=${encodeURIComponent(group)}` : url;
+}
+const MAX_BYTES = 5 * 1024 * 1024;
+const AVATAR = { claude: "CL", codex: "</>", agy: "AG" };
+const FACE = { claude: ["CL", "var(--claude-bg)", "var(--claude-fg)"], codex: ["CX", "var(--codex-bg)", "var(--codex-fg)"], agy: ["AG", "var(--agy-bg)", "var(--agy-fg)"] };  // 消息区的字母头像：字母、底色、字色
+let S = null, members = {}, all = [], lastId = 0, replyTo = null, loading = false, pending = false, images = [], mode = "parallel";
+let groupsKey = "", deleting = null, busy = false;  // 左栏已画出的群列表；确认框里待删除的群；删除请求进行中
+const SEP_MS = 5 * 60 * 1000;  // 相隔超过 5 分钟的消息之间显示时间分隔
+let lastTs = 0, byId = new Map(), typersKey = "";  // 上一条消息的时间；已显示的消息（回复引用用）；已画出的「正在输入」气泡
+
+// ---------- 界面语言（T-151） ----------
+// 写法和 v5.html 相同：界面文字用 tr 标出来，中文原文就是键，英文也在 en.json。用户和 AI 写的内容、后台返回的文字不能当键；后台的提示用 trMsg。
+let EN = null;  // 中文 → 英文；中文界面时是 null
+let english = null, langTurn = 0;  // 读到过的英文表；第几次切换，读的时候又切了就不算
+function trKey(zh) { return zh; }  // 先存着、显示时再 tr 的
+function tr(zh, ...args) {
+  const key = typeof zh === "string" ? zh : zh.reduce((all, part, i) => `${all}{${i - 1}}${part}`);
+  return (EN?.[key] ?? key).replace(/\{(\d+)\}/g, (same, i) => i in args ? String(args[i]) : same);
+}
+// 后台提示的英文（T-152）：报错、原因、说明这些文字后台一律给中文，显示的时候才翻译；判断和比较还用原文。句式在 en.json 的 backend 里。
+// 规则和 nexus/lang.py 相同，v5.html、chat.html 各有一份、完全一样，改了要一起改（tests/test_lang.py 核对）。认不出的原样显示；人和 AI 写的内容不要传进来。
+const trMsg = (() => {
+  const HAN = /[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]/, WORD = /[\u4e00-\u9fff]/, TRIES = 200;
+  const JOINS = [["\n· ", "\n· "], ["\n", "\n"], ["。", ". "], ["；", "; "], ["：", ": "], ["、", ", "]];
+  const HOLE = /\{(\d+)(?::([a-z]))?\}/g, LEAST = { 个: 10, 项: 8 };  // 后台列路径时至少列出这么多，才会用「 等 12 个」「 等 9 项」省掉后面的
+  let table = null, tables = {}, seen = new Map();
+  function sentences(kind) {  // 字多的排在前面，先认说得最具体的。kind：t 是整条提示，别的字母是那一种路径列表里的说明，大写的是它省掉后面时的结尾
+    if (tables[kind]) return tables[kind];
+    const groups = EN.paths || {}, section = kind === "t" ? EN.backend : Object.assign({}, ...Object.keys(groups).filter((kinds) => kinds.includes(kind)).map((kinds) => groups[kinds]));
+    const list = Object.entries(section || {}).map(([zh, en]) => ({ parts: zh.split(/\{\d+\}/), en, kinds: Object.fromEntries(Array.from(en.matchAll(HOLE), (m) => [m[1], m[2] === "c" ? undefined : m[2]])) }));
+    for (const s of list) s.size = s.parts.join("").length;
+    return tables[kind] = list.sort((a, b) => b.size - a.size || a.parts.length - b.parts.length);
+  }
+  function load() {
+    [table, tables, seen] = [EN.backend, {}, new Map()];
+  }
+  function closed(value) {  // 括号和引号成对，也不是「甲（…）、乙」这样的一串
+    if (value.includes("）、")) return false;
+    for (const [left, right] of ["（）", "「」"]) {
+      let depth = 0;
+      for (const char of value) {
+        depth += (char === left) - (char === right);
+        if (depth < 0) return false;
+      }
+      if (depth) return false;
+    }
+    return true;
+  }
+  function cut(text, parts, fits) {  // 是这个句式就返回每个变量的值
+    const first = parts[0], last = parts.at(-1), end = text.length - last.length;
+    if (parts.length === 1) return text === first ? [] : null;
+    if (!(text.startsWith(first) && text.endsWith(last) && end >= first.length)) return null;
+    let left = TRIES;
+    function find(part, from) {
+      const at = text.indexOf(part, from);
+      return at + part.length > end ? -1 : at;
+    }
+    function rest(n, at) {
+      if (n === parts.length - 1) return fits(n - 1, text.slice(at, end)) ? [text.slice(at, end)] : null;
+      for (let found = find(parts[n], at); found >= 0 && left; found = find(parts[n], found + 1)) {
+        left--;
+        const more = fits(n - 1, text.slice(at, found)) ? rest(n + 1, found + parts[n].length) : null;
+        if (more) return [text.slice(at, found), ...more];
+      }
+      return null;
+    }
+    return rest(1, first.length);
+  }
+  function listed(kind) { return !!kind && kind !== "t"; }  // 这个变量是一串路径
+  function alone(value, head, tail) {  // 这串路径没有把前面、后面连在一起的另一条提示也带进来
+    const marks = Array.from(value.matchAll(/；/g), (m) => m.index);
+    if (head && sentences("t").some(({ parts, kinds }) => listed(kinds[parts.length - 2]) && !parts.at(-1) && cut(value + "：", parts, () => true))) return false;  // 冒号前面是提示，后面才是路径
+    return !value.includes("\n") && marks.every((at) => [head ? value.slice(0, at) : "", tail ? value.slice(at + 1) : ""].every((x) => translate(x) === x));
+  }
+  function whole(text, strict, kind = "t") {  // 先找连要接着翻译的变量也都认得出来的句式，没有再放宽
+    for (const known of strict ? [true, false] : [false]) {
+      for (const { parts, en, kinds } of sentences(kind)) {
+        const values = cut(text, parts, (i, v) => {
+          if (!strict) return true;
+          if (listed(kinds[i])) return (parts[i + 1] !== " 等 " || v.split("、").length >= LEAST.项) && alone(v, i === 0 && !parts[0], i === parts.length - 2 && !parts.at(-1));
+          if (known && !kinds[i] && v.endsWith("。")) return false;  // 多半是把更长的一句吞进来了，留给放宽以后先认长的
+          return closed(v) && !(known && kinds[i] && (WORD.test(v) || Object.values(kinds).some(listed)) && translate(v) === v);  // 旁边是路径时「（v2）」不算提示
+        });
+        if (values) return en.replace(HOLE, (_, i, kind) => kind === "t" ? translate(values[i]) : kind ? paths(values[i], kind) : values[i]);
+      }
+    }
+    return null;
+  }
+  function note(text, kind) { return whole(text, true, kind) || whole(text, false, kind) || text; }  // 单独一个这种路径，可能带说明
+  function paths(text, kind) {  // 用「、」连起来的一串路径：路径和它后面的「、」原样，只翻译这一种列表里后台会加的说明（en.json 的 paths 一节）
+    if (kind === "c") return text.replaceAll("、", ", ");  // 普通名称列表只换分隔符
+    const tail = text.match(/ 等 ([0-9]+) ([个项])$/), enough = tail && Math.min(tail[1] - 1, text.split("、").length) >= LEAST[tail[2]];
+    const more = (enough && whole(tail[0], true, kind.toUpperCase())) || "", parts = (more ? text.slice(0, tail.index) : text).split("、");
+    let out = "", i = 0;
+    while (i < parts.length) {
+      let j = i + 1;
+      while (j <= parts.length && !whole(parts.slice(i, j).join("、"), true, kind)) j++;
+      if (j > parts.length) j = i + 1;
+      const piece = parts.slice(i, j).join("、"), done = note(piece, kind);
+      out += done + (j === parts.length ? "" : done.at(-1) === piece.at(-1) ? "、" : ", ");  // 说明译完末尾的字变了，才换成英文写法
+      i = j;
+    }
+    return out + more;
+  }
+  function joined(text) {  // 几句连在一起的：每一句都认得出来才翻译
+    for (const [mark, english] of JOINS) {
+      const parts = text.split(mark), out = [];
+      let i = 0;
+      while (parts.length > 1 && i < parts.length) {
+        let done = null, j = parts.length;
+        for (; j > i; j--) {
+          const piece = parts.slice(i, j).join(mark);
+          done = WORD.test(piece) ? whole(piece, true) : piece.replaceAll("、", ", ");
+          if (done === null && mark === "。") done = whole(piece + mark, true)?.replace(/\.$/, "") ?? null;
+          if (done === null && j === i + 1) done = joined(piece) || whole(piece, false);
+          if (done !== null) break;
+        }
+        if (done === null) break;
+        out.push(done);
+        i = j;
+      }
+      if (parts.length > 1 && i === parts.length) return out.join(english).replace(/ +$/, "");
+    }
+    return null;
+  }
+  function translate(text) {
+    if (!HAN.test(text)) return text;
+    if (!seen.has(text)) {
+      if (seen.size > 2000) seen.clear();
+      seen.set(text, whole(text, true) || joined(text) || whole(text, false) || text);
+    }
+    return seen.get(text);
+  }
+  const shown = (how) => (text, kind) => {
+    if (!EN || typeof text !== "string") return text;
+    if (table !== EN.backend) load();
+    return how(text, kind);
+  };
+  return Object.assign(shown(translate), { path: shown(note) });  // trMsg.path(路径, 哪一种列表)：后台单独给出的一个路径，可能带说明
+})();
+// 后台提示到这里
+function savedLang() {
+  let saved = null;
+  try { saved = localStorage.getItem("nexus:lang"); } catch { /* 存不了时按浏览器的语言 */ }
+  return ["zh", "en"].includes(saved) ? saved : /^zh\b/i.test(navigator.language || "zh") ? "zh" : "en";
+}
+if (savedLang() === "en") document.documentElement.dataset.wait = "";  // 英文读到之前先不显示页面，免得先闪一下中文；最多等 3 秒，见文件末尾
+// 页面里写好的文字：写进任何数据之前先记下来。切换时只换仍然等于原文或它的英文的，脚本已经改写过的不动。
+const HAN = /[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]/;
+const FIXED = Array.from(document.querySelectorAll("body *")).filter((e) => e.tagName !== "SCRIPT").flatMap((e) => [
+  ...Array.from(e.childNodes).filter((n) => n.nodeType === 3 && HAN.test(n.data)).map((n) => ({ node: n, zh: n.data.trim(), pad: n.data.split(n.data.trim()) })),
+  ...Array.from(e.attributes).filter((a) => HAN.test(a.value)).map((a) => ({ node: e, name: a.name, zh: a.value }))]);
+function translateFixed() {
+  for (const { node, name, zh, pad } of FIXED) {
+    const old = String((name ? node.getAttribute(name) : node.data) ?? "").trim(), next = tr(zh);
+    if (old === next.trim() || (old !== zh && old !== english?.[zh]?.trim())) continue;
+    if (name) node.setAttribute(name, next);
+    else node.data = pad.join(next);  // 原来前后的空格和换行照旧
+  }
+}
+async function setLang(next) {  // 换语言不重新加载页面：消息、正在输入的内容、打开的对话框都还在
+  const turn = ++langTurn, root = document.documentElement;
+  if (next === "en" && !english) try { english = await api("/en.json"); } catch { /* 读不到英文：显示中文 */ }
+  if (turn !== langTurn) return;
+  EN = next === "en" ? english : null;
+  root.lang = EN ? "en" : "zh-CN";
+  delete root.dataset.wait;
+  redraw();
+}
+function retext(old, fresh) {  // 照着用新语言建的一份，只改文字和提示：节点、折叠、图片、焦点和正在看的位置都不动
+  if (old.nodeType === 3) { if (old.data !== fresh.data) old.data = fresh.data; return; }
+  if (old.tagName !== fresh.tagName) return;  // 头像没加载出来时换成了字母，没有界面文字
+  for (const name of ["title", "alt"]) if (fresh.getAttribute(name) !== null && old.getAttribute(name) !== fresh.getAttribute(name)) old.setAttribute(name, fresh.getAttribute(name));
+  const kids = Array.from(fresh.childNodes);
+  Array.from(old.childNodes).forEach((node, i) => { if (kids[i]?.nodeType === node.nodeType) retext(node, kids[i]); });
+}
+function redraw() {  // 换语言以后重写界面文字
+  document.title = tr("RelayTern 接力燕鸥 · 群聊");
+  translateFixed();
+  sayConn?.();
+  if (api.expired || showError.raw) showError(api.expired ? expiredText() : showError.raw);  // 后台的提示记着原文，跟着换语言
+  renderPending();
+  if (!S) return;
+  const atBottom = nearBottom();
+  groupsKey = typersKey = "";
+  frameTexts();
+  for (const div of $("log").children) {
+    if (div.at) div.textContent = dayTime(div.at);
+    if (div.message) {
+      const fresh = messageNode(div.message);
+      div.dataset.text = fresh.dataset.text;
+      retext(div, fresh);
+    }
+    if (div.fold) showFold(div);
+  }
+  renderTypers(S.running);
+  if (atBottom) toBottom();
+  if (replyTo) sayReply(byId.get(replyTo));
+  if (deleting) sayDelete(deleting);
+  $("del-ok").textContent = tr(busy ? "删除中…" : "确认删除");
+  sayCreate?.();
+  sayPlan?.();
+  renderStatus();
+  renderMe();  // 在消息之后：批准按钮的字由它定
+  renderInfo();
+  renderUsage();
+}
+
+function el(tag, props, ...kids) {  // 建元素：props 按 DOM 属性赋值；子节点只能是元素或文本（字符串变成文本节点，不解析 HTML）
+  const e = document.createElement(tag);
+  Object.assign(e, props || {});
+  e.append(...kids.flat(Infinity).filter((k) => k !== null && k !== undefined && k !== false));
+  return e;
+}
+function tint(e, m) {  // 成员色：三家一律用页面的标识色（不看 chat.toml 里的 color），其他成员才用配置的颜色
+  const color = (FACE[(m.command || [])[0]] || [])[1] || m.color;
+  if (color) e.style.setProperty("--c", color);
+  return e;
+}
+function md(text) {
+  // 小型 Markdown 渲染器（T-025），返回节点数组：只用 createElement 和文本节点建 DOM，从不解析 HTML，
+  // 所以 <script>、onerror 属性、HTML 标签都原样显示为文字。支持段落、标题、列表、引用、分隔线、加粗、斜体、删除线、
+  // 行内代码、代码块、表格和链接；链接只认 http / https（新窗口打开，rel="noopener noreferrer"），其余原样显示为文字；
+  // 图片语法 ![..](..) 也只显示为文字（不加载任何外部资源）。嵌套超过 DEPTH 层的部分按纯文本显示。
+  const DEPTH = 12;
+  const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/, HEADING = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/;
+  const HR = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/, QUOTE = /^ {0,3}> ?(.*)$/, LIST = /^( *)([-*+]|\d{1,9}[.)])[ \t]+(.*)$/;
+  const SEP = /^ *\|? *:?-+:? *(?:\| *:?-+:? *)*\|? *$/;
+  // 行内：1-2 代码 | 3 转义 | 4-6 链接（4 = 图片的 !）| 7 <网址> | 8 裸网址 | 9-10 粗体 | 11 删除线 | 12-13 斜体
+  const INLINE = /(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)|\\([!-\/:-@[-`\x7b-~])|(!?)\[([^[\]\n]*)\]\(\s*<?([^\s<>()]*(?:\([^\s<>()]*\)[^\s<>()]*)*)>?(?:\s+"[^"\n]*")?\s*\)|<(https?:\/\/[^\s<>]+)>|(https?:\/\/[\w\-.~:\/?#@!$&'()*+,;=%]*[\w\-~\/#@$&(+=%])|\*\*(?=\S)([\s\S]*?\S)\*\*|__(?=\S)([\s\S]*?\S)__(?!\w)|~~(?=\S)([\s\S]*?\S)~~|\*(?=[^\s*])([\s\S]*?[^\s*])\*|(?<![\w\\])_(?=[^\s_])([\s\S]*?[^\s_])_(?!\w)/g;
+
+  const indentOf = (line) => line.length - line.trimStart().length;
+  const isTable = (line, next) => next !== undefined && line.includes("|") && next.includes("|") && next.includes("-") && SEP.test(next);
+  const isFence = (line) => { const m = FENCE.exec(line); return m && !(m[1][0] === "`" && m[2].includes("`")) ? m : null; };
+  const startsBlock = (line, next) => !!isFence(line) || HEADING.test(line) || HR.test(line) || QUOTE.test(line) || LIST.test(line) || isTable(line, next);
+
+  function safeUrl(s) {  // 只允许 http / https 的绝对地址；返回规范化后的地址，否则 null
+    try { const u = new URL(s); return u.protocol === "http:" || u.protocol === "https:" ? u.href : null; } catch (e) { return null; }
+  }
+  function link(href, kids) {
+    return el("a", { href, target: "_blank", rel: "noopener noreferrer", referrerPolicy: "no-referrer" }, kids);
+  }
+
+  function inline(s, depth, inLink) {
+    if (depth > DEPTH) return [s];
+    const out = [], re = new RegExp(INLINE);  // 每次新建：递归调用不共享 lastIndex
+    let last = 0, m;
+    while ((m = re.exec(s))) {
+      const [all, , code, esc, bang, label, href, angle, bare, b1, b2, del, i1, i2] = m;
+      out.push(s.slice(last, m.index));
+      last = re.lastIndex;
+      if (code !== undefined) out.push(el("code", null, /^ .*[^ ].* $/s.test(code) ? code.slice(1, -1) : code));
+      else if (esc !== undefined) out.push(esc);
+      else if (label !== undefined) {
+        const url = !bang && !inLink && safeUrl(href);
+        out.push(url ? link(url, inline(label, depth + 1, true)) : all);
+      } else if (angle !== undefined || bare !== undefined) {
+        const url = !inLink && safeUrl(angle ?? bare);
+        out.push(url ? link(url, angle ?? bare) : all);
+      } else if (b1 !== undefined || b2 !== undefined) out.push(el("strong", null, inline(b1 ?? b2, depth + 1, inLink)));
+      else if (del !== undefined) out.push(el("del", null, inline(del, depth + 1, inLink)));
+      else out.push(el("em", null, inline(i1 ?? i2, depth + 1, inLink)));
+    }
+    out.push(s.slice(last));
+    return out.reduce((acc, x) => {  // 相邻的文字合并成一个文本节点
+      if (typeof x !== "string") acc.push(x);
+      else if (x && typeof acc[acc.length - 1] === "string") acc[acc.length - 1] += x;
+      else if (x) acc.push(x);
+      return acc;
+    }, []);
+  }
+
+  function cells(line) {  // 表格的一行 → 单元格文字（\| 是单元格里的竖线）
+    let s = line.trim();
+    if (s.startsWith("|")) s = s.slice(1);
+    if (s.endsWith("|") && !s.endsWith("\\|")) s = s.slice(0, -1);
+    return s.split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
+  }
+
+  function table(lines, i, depth) {
+    const head = cells(lines[i]);
+    const align = cells(lines[i + 1]).map((c) => (c.endsWith(":") ? (c.startsWith(":") ? "center" : "right") : c.startsWith(":") ? "left" : ""));
+    const row = (cs, tag) => el("tr", null, head.map((_, k) => {
+      const c = el(tag, null, inline(cs[k] || "", depth + 1, false));
+      if (align[k]) c.style.textAlign = align[k];
+      return c;
+    }));
+    const body = [];
+    for (i += 2; i < lines.length && lines[i].trim() && lines[i].includes("|"); i++) body.push(row(cells(lines[i]), "td"));
+    return [el("div", { className: "tablewrap" }, el("table", null, el("thead", null, row(head, "th")), body.length ? el("tbody", null, body) : null)), i];
+  }
+
+  function list(lines, i, depth) {
+    const first = LIST.exec(lines[i]), base = first[1].length, ordered = /\d/.test(first[2]);
+    const out = el(ordered ? "ol" : "ul"), items = [];
+    if (ordered && parseInt(first[2], 10) !== 1) out.start = parseInt(first[2], 10);
+    const sameLevel = (m) => m && m[1].length <= base + 1 && /\d/.test(m[2]) === ordered;
+    while (i < lines.length) {
+      const line = lines[i], m = LIST.exec(line), item = items[items.length - 1];
+      if (sameLevel(m)) {  // 同一层的新条目
+        items.push({ lines: [m[3]], pad: m[1].length + m[2].length + 1 });
+        i++;
+      } else if (!line.trim()) {  // 空行：后面还是本列表的内容（缩进的续行或同层条目）才继续
+        let j = i + 1;
+        while (j < lines.length && !lines[j].trim()) j++;
+        if (j < lines.length && sameLevel(LIST.exec(lines[j]))) i = j;
+        else if (j < lines.length && indentOf(lines[j]) > base) { item.lines.push(...lines.slice(i, j).map(() => "")); i = j; }
+        else break;
+      } else if (indentOf(line) > base) {  // 缩进的续行或子列表
+        item.lines.push(line.slice(Math.min(indentOf(line), item.pad)));
+        i++;
+      } else if (!startsBlock(line, lines[i + 1]) && item.lines[item.lines.length - 1].trim()) {  // 没缩进的续行
+        item.lines.push(line.trimStart());
+        i++;
+      } else break;
+    }
+    out.append(...items.map((it) => el("li", null, blocks(it.lines, depth + 1))));
+    return [out, i];
+  }
+
+  function blocks(lines, depth) {
+    if (depth > DEPTH) return [el("p", null, lines.join("\n"))];
+    const out = [];
+    let i = 0, m;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) { i++; continue; }
+      if ((m = isFence(line))) {  // 代码块：原样显示，过宽时横向滚动；没有结束标记时到消息末尾
+        const fence = m[1], code = [];
+        const closes = (l) => { const t = l.trim(); return t.length >= fence.length && t === fence[0].repeat(t.length); };
+        for (i++; i < lines.length && !closes(lines[i]); i++) code.push(lines[i]);
+        out.push(el("pre", null, el("code", null, code.join("\n"))));
+        i++;
+      } else if ((m = HEADING.exec(line))) {
+        out.push(el("h" + m[1].length, null, inline(m[2], depth + 1, false)));
+        i++;
+      } else if (HR.test(line)) {
+        out.push(el("hr"));
+        i++;
+      } else if (QUOTE.test(line)) {
+        const quoted = [];
+        for (; i < lines.length && (m = QUOTE.exec(lines[i])); i++) quoted.push(m[1]);
+        out.push(el("blockquote", null, blocks(quoted, depth + 1)));
+      } else if (LIST.test(line)) {
+        [m, i] = list(lines, i, depth);
+        out.push(m);
+      } else if (isTable(line, lines[i + 1])) {
+        [m, i] = table(lines, i, depth);
+        out.push(m);
+      } else {  // 段落：到空行或下一个块为止；段内的换行和行首空格保留
+        const para = [line];
+        for (i++; i < lines.length && lines[i].trim() && !startsBlock(lines[i], lines[i + 1]); i++) para.push(lines[i]);
+        out.push(el("p", null, inline(para.join("\n"), depth + 1, false)));
+      }
+    }
+    return out;
+  }
+
+  return blocks(String(text).replace(/\r\n?/g, "\n").split("\n"), 0);
+}
+function denied(grant) { return !!S?.me && !S.me.grants.includes(grant); }  // 专用密钥（T-135）没有这项授权；本人登录时 S.me 是 null。能不能做由后台判断
+// 没有授权的按钮换成「请本人处理」（T-139，和 v5.html 一样）：点了只在看板上留一条「等你确认」，从不调用原来的操作接口。
+// 这一页用到的两种操作，授权项和动作名相同：project 新建项目、sessions 删除会话。
+let ASKS = [], askTurn = 0;  // 看板上还有效的「等你确认」，只有用专用密钥登录时才读；askTurn：后开始的读取或请求作准
+function requested(action) { return ASKS.some((a) => a.via === S.me.name && a.action === action); }
+function requestSay(action) { return !denied(action) ? "" : requested(action) ? tr("已请本人处理") : tr("请本人处理"); }
+function showAsks(asks) {
+  ASKS = Array.isArray(asks) ? asks : [];
+  renderGroups();
+  renderMe();
+}
+async function loadAsks() {
+  const turn = ++askTurn;
+  try {
+    const { asks } = await api("/api/state");
+    if (turn === askTurn) showAsks(asks);
+  } catch { /* 读不到时沿用上次的：重复请求也只留一条 */ }
+}
+async function requestOwner(action) {
+  const turn = ++askTurn;
+  try {
+    const { asks } = await api("/api/asks", { action });
+    if (turn === askTurn) showAsks(asks);
+    showError("");
+    showInfo(tr("已在看板上留下一条「等你确认」，没有执行操作。"));
+  } catch (e) { showError(tr`没有留下「等你确认」：${trMsg(e.message)}`); }
+}
+function renderMe() {
+  const say = requestSay("sessions");
+  $("me").hidden = !S.me;
+  $("me").textContent = S.me ? tr`${S.me.name}（代你操作）` : "";
+  $("delgroup").disabled = !!say && requested("sessions");
+  $("delgroup").textContent = say ? `${tr("删除群")} · ${say}` : tr("删除群");
+  document.querySelectorAll(".proposal > button").forEach(gateApprove);
+}
+function who(m) {
+  if (m.from === "me") return { name: m.via ? String(m.via) : tr("我"), color: "" };  // via：由哪个专用密钥代发
+  if (m.from === "system") return { name: tr("系统"), color: "" };
+  return members[m.from] || { name: String(m.from), color: "" };
+}
+function avatar(m) { return AVATAR[(m.command || [])[0]] || String(m.name || "?").slice(0, 2).toUpperCase(); }
+function face(m) {  // 消息区的头像：chat.toml 配置了可用的图片（m.avatar 是服务端判断出的类型）就显示图片，没有或加载失败时显示字母
+  const [letters, bg, fg] = FACE[(m.command || [])[0]] || [avatar(m)];  // 没列在 FACE 里的成员用名字的前两个字和主题默认色
+  const e = tint(el("div", { className: "avatar", title: m.name }, letters), m);
+  if (bg) { e.style.setProperty("--bg", bg); e.style.setProperty("--fg", fg); }
+  if (!m.avatar) return e;
+  const img = el("img", { className: "avatar", alt: "", title: m.name });
+  if (m.avatar !== "svg") img.onload = () => { if (Math.min(img.naturalWidth, img.naturalHeight) <= 64) img.className = "avatar bitmap"; };  // 宽或高不超过 64px 才算像素小图
+  img.onerror = () => { m.avatar = ""; img.replaceWith(e); };  // 之后的消息直接用字母，不再请求
+  img.src = q(`/api/chat/avatars/${encodeURIComponent(m.key)}`);
+  return img;
+}
+function kb(n) { return n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`; }
+function tok(n) { return n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n); }
+function hhmm(ts) { const d = new Date(ts); return isNaN(d) ? "" : d.toTimeString().slice(0, 5); }
+function showError(msg) { showError.raw = msg; $("error").textContent = trMsg(msg) || ""; $("error").style.display = msg ? "block" : "none"; }
+function showInfo(msg) {  // 操作成功的轻提示：5 秒后自己消失
+  $("info").textContent = msg || "";
+  $("info").style.display = msg ? "block" : "none";
+  clearTimeout(showInfo.timer);
+  if (msg) showInfo.timer = setTimeout(() => showInfo(""), 5000);
+}
+function maxImages() { return (S && S.max_images) || 10; }
+
+function writeLimit(path) {  // 写操作最多等多久（秒，和 v5.html 一致）：新建项目和通用群要跑 git，删除群要先结束正在运行的回复
+  return /\/(create_project|groups)$/.test(path) ? 600 : 15;
+}
+
+// 登录过期（T-134）：任何请求收到 401 以后，这个页面不再发请求、不再重连事件流，直到重新打开
+const EXPIRED = trKey("登录已过期，请双击 start-nexus.bat 重新打开");
+function expiredText() { return S?.me ? tr("登录已失效，密钥可能已经作废。请刷新页面，重新输入密钥") : tr(EXPIRED); }
+function loginExpired() {
+  api.expired = true;
+  clearTimeout(retryTimer);
+  stream?.close();
+  stream = null;
+  showConn("offline", "err", "登录已过期");
+  showError(expiredText());
+}
+
+async function api(path, body, method, group) {  // group 省略时为当前群
+  if (api.expired) throw new Error(expiredText());
+  const limit = body === undefined && !method ? 0 : writeLimit(path), signal = limit ? AbortSignal.timeout(limit * 1000) : null;
+  const opts = !limit ? {} : { method: method || "POST", headers: { "Content-Type": "application/json" },
+                               body: body === undefined ? undefined : JSON.stringify(body), signal };
+  let res, data;
+  try {
+    res = await fetch(path.startsWith("/api/chat/") ? q(path, group) : local(path), opts);
+    data = await res.json().catch((e) => { if (signal?.aborted) throw e; return {}; });  // 回应只收到一半就超时，也算没有收到
+  } catch (e) {
+    if (!signal?.aborted) throw e;
+    refresh();  // 操作可能已经生效：不写成失败，不自动重发，重新读一次状态
+    throw new Error(tr`没有收到结果（等了 ${limit} 秒）。操作可能已经生效，页面会重新读取状态，请先核对再决定要不要重试。`);
+  }
+  if (res.status === 401) loginExpired();
+  if (!res.ok) throw new Error(data.error || data.detail || tr`请求失败（HTTP ${res.status}）`);
+  return data;
+}
+
+// ---------- 消息 ----------
+
+function dayTime(t) {  // 时间分隔的文字：今天、昨天，更早的写日期（跨年带年份）
+  const d = new Date(t), now = new Date(), y = new Date(now);
+  y.setDate(now.getDate() - 1);
+  if (d.toDateString() === now.toDateString()) return tr`今天 ${hhmm(t)}`;
+  if (d.toDateString() === y.toDateString()) return tr`昨天 ${hhmm(t)}`;
+  if (EN) return d.toLocaleString("en-US", { ...(d.getFullYear() !== now.getFullYear() && { year: "numeric" }), month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });  // Dec 5, 21:40
+  return `${d.getFullYear() === now.getFullYear() ? "" : d.getFullYear() + "年"}${d.getMonth() + 1}月${d.getDate()}日 ${hhmm(t)}`;
+}
+
+function timeSep(ts) {  // 第一条消息前、和上一条相隔超过 5 分钟的消息前：居中显示时间
+  const t = new Date(ts).getTime();
+  if (isNaN(t)) return;
+  if (!lastTs || t - lastTs > SEP_MS) $("log").insertBefore(el("div", { className: "tsep", at: t }, dayTime(t)), $("typers"));  // at：换语言时重写用
+  lastTs = t;
+}
+
+function picture(m, name, props) {  // 消息里的图片：只从本看板的读图接口读
+  return el("img", { src: q(`/api/chat/files/${m.id}/${encodeURIComponent(String(name))}`), alt: tr("图片"), loading: "lazy", ...props });
+}
+
+function replyQuote(m) {  // 我回复了哪条消息：正文上方一行引用（成员的回复都是答触发它的那条，不逐条引用，编号在操作条里）
+  const r = m.from === "me" && m.reply_to ? byId.get(m.reply_to) : null;
+  if (!r) return null;
+  const pic = Array.isArray(r.images) && r.images.length ? r.images[0] : null;
+  const brief = [pic ? tr("[图片]") : "", String(r.text || "").replace(/\s+/g, " ").trim().slice(0, 80)].filter(Boolean).join(" ");
+  return el("div", { className: "quote" }, pic ? picture(r, pic) : null, el("span", null, tr`回复 #${r.id} · ${who(r).name}：${brief}`));
+}
+
+// 长消息折叠：排版后超过 8 行的消息只露前 6 行，正好 8 行的不折。行数按页面上实际排出来的文字行量，不按换行符算；
+// 露出的高度停在第 6 行的下边，改了字号或窗口宽度后重新量，不会切掉半行。引用、转为任务和导入取的是消息原文，和折叠无关。
+const FOLD_LINES = 8, FOLD_SHOW = 6;
+
+function mergeRows(rects) {  // 文字块 → 每一行的下边：上边高过上一行中线的算同一行（表格的几列、行内代码）
+  const rows = [];
+  for (const r of [...rects].sort((a, b) => a.top - b.top)) {
+    const row = rows[rows.length - 1];
+    if (row && r.top < (row.top + row.bottom) / 2) row.bottom = Math.max(row.bottom, r.bottom);
+    else rows.push({ top: r.top, bottom: r.bottom });
+  }
+  return rows.map((r) => r.bottom);
+}
+
+function textRows(body) {  // 正文每一行的下边到正文顶部的距离；没有排版（页面或消息隐藏着）时是空数组
+  const top = body.getBoundingClientRect().top, range = document.createRange(), rects = [];
+  const walk = document.createTreeWalker(body, 4);  // 4 = 只走文本节点
+  while (walk.nextNode()) {
+    range.selectNodeContents(walk.currentNode);
+    for (const r of range.getClientRects()) if (r.height > 0) rects.push(r);
+  }
+  return mergeRows(rects).map((bottom) => bottom - top);
+}
+
+function showFold(div) {  // 按 div.fold 的状态显示：open = 人点了展开，hit = 搜索命中
+  const f = div.fold, open = f.open || f.hit, clip = f.long && !open;
+  f.more.hidden = !f.long;
+  f.more.textContent = open ? tr("收起") : tr`展开全文（约 ${f.chars} 字）`;
+  f.more.setAttribute("aria-expanded", String(open));
+  f.body.classList.toggle("clip", clip);
+  f.body.style.maxHeight = clip ? `${f.height}px` : "";
+}
+
+function fitFolds(divs) {  // 先把所有消息量完再改样式，避免每条消息都触发一次重新排版
+  const sized = divs.filter((d) => d.fold).map((d) => [d, textRows(d.fold.body)]);
+  for (const [d, rows] of sized) {
+    if (!rows.length) continue;
+    const f = d.fold;
+    f.rows = rows.length;
+    f.long = rows.length > FOLD_LINES;
+    f.height = f.long ? Math.ceil(rows[FOLD_SHOW - 1]) + 2 : 0;
+    if (f.long) f.chars = [...String(f.body.textContent).replace(/\s/g, "")].length;
+    showFold(d);
+  }
+}
+
+function toggleFold(div) {
+  const f = div.fold;
+  f.open = !(f.open || f.hit);
+  f.hit = false;
+  showFold(div);
+  if (f.open) return;
+  // 收起后停在这条消息开头：开头已经滚到上面看不见时才滚回去，留 16px 给浮在右上角的操作条
+  const gap = div.getBoundingClientRect().top - $("log").getBoundingClientRect().top;
+  if (gap < 0) $("log").scrollTop += gap - 16;
+}
+
+function messageNode(m) {  // 按现在的语言建一条消息
+  const w = who(m), me = m.from === "me", text = m.from === "system" ? trMsg(String(m.text || "")) : String(m.text || "");  // 系统消息是后台写的
+  const div = el("div", { className: "msg " + (me ? "me" : m.from === "system" ? "system" : "ai") });
+  div.dataset.text = text.toLowerCase();
+  if (m.from === "system") {  // 系统消息（例如安全阀暂停）：消息列里缩进的灰色小字
+    div.append(text);
+  } else {
+    const u = m.usage || {}, span = (t, title = "") => el("span", { title }, t);
+    const head = [el("b", null, w.name), me && m.via ? span(tr("代你发送"), tr("由用专用密钥的程序发送，不是本人")) : null, el("span", { className: "btime" }, hhmm(m.timestamp)),
+      !me && typeof m.model === "string" ? el("span", { className: "dur", title: tr("这次回复用的模型") }, m.model || tr("默认模型")) : null,  // 以前的消息没有记
+      m.duration_ms ? el("span", { className: "dur" }, tr`${(m.duration_ms / 1000).toFixed(1)} 秒`) : null,
+      Array.isArray(m.seen_images) && m.seen_images.length ? el("span", { className: "dur" }, tr`看了 ${m.seen_images.length} 张图`) : null,
+      Number.isInteger(m.rank) ? span(tr`并行 · 第 ${m.rank} 个完成`) : null,
+      me && (m.mentions || []).length > 1 ? span(tr(m.mode === "relay" ? "接力" : "并行")) : null];
+    const meta = [span(`#${m.id}`),
+      m.reply_to ? span(`↩ #${m.reply_to}`) : null,
+      u.input_tokens != null || u.output_tokens != null ? span(`${tok(u.input_tokens || 0)}/${tok(u.output_tokens || 0)} tokens`, tr("输入 / 输出 token")) : null,
+      el("button", { type: "button", className: "act", title: tr("回复这条消息"), onclick: () => setReply(m) }, tr("回复")),
+      S.kind === "project" ? el("button", { type: "button", className: "act", title: tr("把这条消息转成任务"), onclick: () => toTask(m) }, tr("转为任务")) : null,
+      S.kind === "project" && text ? el("button", { type: "button", className: "act", title: tr("预览消息中的 T1、T2 等任务块"), onclick: () => previewPlan(m) }, tr("导入为任务")) : null];
+    const thumbs = (Array.isArray(m.images) ? m.images : []).map((n) => picture(m, n, {
+      title: tr("点击查看原图"), onclick: (e) => window.open(e.currentTarget.src, "_blank", "noopener") }));
+    const body = text ? el("div", { className: "mbody" }, md(text)) : null;
+    const more = text ? el("button", { type: "button", className: "more", hidden: true, onclick: () => toggleFold(div) }) : null;
+    if (text) div.fold = { body, more, rows: 0, long: false, height: 0, chars: 0, open: false, hit: false };
+    div.append(face(w), el("div", { className: "mcol" },
+      el("div", { className: "who" }, head), replyQuote(m),
+      thumbs.length ? el("div", { className: "thumbs" }, thumbs) : null,  // 图片在正文外面；只有图片时没有正文块
+      text ? el("div", { className: "bubble" }, body) : null, more,
+      S.kind === "project" && !me && m.plan_check
+        ? el("div", { className: m.plan_check.ok ? "plan-check" : "plan-check invalid" },
+            m.plan_check.ok ? tr`✓ 可导入 ${m.plan_check.count} 项` : `✗ ${trMsg(m.plan_check.error)}`,
+            m.plan_check.ok && el("button", { type: "button", onclick: () => previewPlan(m) }, tr("预览并导入"))) : null,
+      S.kind === "project" && m.proposal ? projectCard(m) : null,
+      el("div", { className: "mmeta" }, meta)));
+    div.tabIndex = 0;  // 点击或回车「点开」消息：操作条一直显示；点链接、按钮、图片或选中文字时不切换
+    div.onclick = (e) => { if (!e.target.closest("a, button, img") && !String(getSelection())) div.classList.toggle("open"); };
+    div.onkeydown = (e) => { if (e.target === div && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); div.classList.toggle("open"); } };
+  }
+  return div;
+}
+
+function addMessage(m) {
+  byId.set(m.id, m);
+  timeSep(m.timestamp);
+  const div = messageNode(m);
+  div.message = m;  // 换语言时照着重写界面文字
+  applySearch(div);
+  $("log").insertBefore(div, $("typers"));
+  return div;
+}
+
+function renderTypers(running) {  // 正在回复的成员：带「正在输入」动画的占位气泡（列表没变就不重画，动画不重新开始）；返回是否有变化
+  const list = running.filter((r) => r.phase !== "summary"), key = JSON.stringify(list.map((r) => r.member));
+  if (key === typersKey) return false;
+  typersKey = key;
+  $("typers").replaceChildren(...list.map((r) => {
+    const w = members[r.member] || { name: String(r.name || r.member), color: "" };
+    return el("div", { className: "msg ai typer" }, face(w), el("div", { className: "mcol" }, el("div", { className: "who" }, tr`${w.name} · 正在输入`),
+      el("div", { className: "bubble" }, el("span", { className: "dots" }, el("i"), el("i"), el("i")))));
+  }));
+  return true;
+}
+
+function setReply(m) {
+  replyTo = m ? m.id : null;
+  $("replybar").style.display = m ? "block" : "none";
+  if (m) { sayReply(m); $("input").focus(); }
+  const pics = !!m && hasPics(m);
+  if (!pics) $("replyimg").textContent = "";
+  $("replyimg").style.display = pics ? "block" : "none";
+}
+function hasPics(m) { return m.from === "me" && Array.isArray(m.images) && m.images.length > 0; }  // 回复人发的带图消息：它的图片会一起发给成员
+function sayReply(m) {
+  $("replyto").textContent = `#${m.id} ${who(m).name}`;
+  if (hasPics(m)) $("replyimg").textContent = tr`这条消息会把 #${m.id} 的图片一起发给被 @ 的成员`;
+}
+
+function syncReview(prefix) {
+  const who = $(prefix + "-impl").value, select = $(prefix + "-reviewer");
+  for (const option of select.children) option.disabled = option.value === who || option.value === "agy";
+  if (select.value === who || select.value === "agy") select.value = "auto";
+}
+
+let sayCreate = null, sayPlan = null;  // 重写这两个对话框里由脚本写的界面文字；人填的内容不动
+function createDialog(heading, label, task, submit) {  // heading、label 是界面文字，显示时才 tr
+  const dialog = $("create-dialog"), title = $("create-title"), ok = $("create-ok"), cancel = $("create-cancel");
+  if (dialog.open) return;
+  sayCreate = () => { $("create-heading").textContent = tr(heading); $("create-label").textContent = tr(label); };
+  sayCreate();
+  $("task-fields").hidden = !task;
+  title.value = task?.title || "";
+  $("create-spec").value = task?.spec || "";
+  $("create-impl").value = "claude";
+  $("create-auto").checked = false;
+  $("create-reviewer").value = "auto";
+  $("create-impl").onchange = () => syncReview("create");
+  syncReview("create");
+  $("create-error").textContent = "";
+  cancel.onclick = () => dialog.close();
+  dialog.oncancel = e => { if (ok.disabled) e.preventDefault(); };
+  $("create-form").onsubmit = async e => {
+    e.preventDefault();
+    if (ok.disabled || !dialog.open) return;
+    if (!title.value.trim()) { $("create-error").textContent = tr("请填写标题或名称"); return; }
+    ok.disabled = cancel.disabled = true;
+    try {
+      await submit(title.value.trim());
+      dialog.close();
+    } catch (error) { $("create-error").textContent = trMsg(error.message); }
+    finally { ok.disabled = cancel.disabled = false; }
+  };
+  dialog.showModal();
+  title.focus();
+}
+
+function toTask(m) {
+  if (S.kind !== "project") return;
+  const first = String(m.text || "").split("\n").find(l => l.trim()) || tr`群聊消息 #${m.id}`;
+  const title = first.replace(/@\S+\s*/g, "").trim().slice(0, 60);
+  const spec = `${m.text || ""}\n\n${tr`（来自群聊「${S.project}」#${m.id}，${who(m).name}）`}`;
+  createDialog("转为任务", "任务标题", { title, spec }, async name => {
+    const t = await api("/api/auto/tasks", { title: name, spec: $("create-spec").value,
+      implementer: $("create-impl").value, reviewer: $("create-reviewer").value, auto_start: $("create-auto").checked });
+    showInfo(tr`已创建 ${t.key}，到任务控制台查看。`);
+    showError("");
+  });
+}
+
+function gateApprove(b) {  // 批准创建：专用密钥要有「新建项目」的授权；正在创建和已经批准的不动
+  if (b.used) { b.textContent = tr(b.done ? "已批准" : "批准创建"); return; }
+  const say = requestSay("project");
+  b.disabled = !!say && requested("project");
+  b.textContent = say ? `${tr("批准创建")} · ${say}` : tr("批准创建");
+}
+
+function projectCard(m) {
+  const p = m.proposal, status = el("span", { role: "status" });
+  const approve = el("button", { type: "button", className: "primary" });
+  gateApprove(approve);
+  approve.onclick = async () => {
+    if (approve.disabled) return;
+    if (denied("project")) return requestOwner("project");
+    approve.disabled = approve.used = true;
+    status.textContent = tr("正在创建…");
+    try {
+      const res = await api(`/api/chat/messages/${m.id}/create_project`, { confirmed: true, token: p.token, ...(EN ? { lang: "en" } : {}) });  // 新项目 AI 的回复语言跟界面语言（T-153）
+      status.textContent = trMsg(res.result);
+      approve.done = true;
+      approve.textContent = tr("已批准");
+    } catch (e) {
+      status.textContent = trMsg(e.message);
+      approve.disabled = approve.used = false;
+    }
+  };
+  return el("section", { className: "proposal" }, el("strong", null, tr("新建项目提议")),
+    el("bdi", null, p.name), el("code", { dir: "ltr" }, p.path),
+    el("ol", null, p.steps.map((s) => el("li", null, trMsg(s)))), status, approve);
+}
+
+// 导入对话框（H6b）：实现方默认取方案里的建议实现者（所有任务都建议同一个时用它，否则 Claude）；群消息只用来预选，
+// 是否自动开工由人勾选（默认不勾）。
+function planImplementer(tasks) {
+  const names = new Set(tasks.map((t) => t.implementer));
+  const [only] = names;
+  return names.size === 1 && (only === "claude" || only === "codex") ? only : "claude";
+}
+
+function planImportBody(token) {
+  return { confirmed: true, token, implementer: $("plan-impl").value, auto_start: $("plan-auto").checked === true };
+}
+
+async function previewPlan(m) {
+  const dialog = $("plan-dialog"), ok = $("plan-ok"), cancel = $("plan-cancel");
+  const group = S.group;
+  if (dialog.open) return;
+  ok.disabled = true;
+  cancel.disabled = true;
+  $("plan-impl").value = "claude";
+  $("plan-reviewer").value = "auto";
+  $("plan-auto").checked = false;
+  $("plan-options").hidden = true;  // 解析成功后才显示
+  sayPlan = () => { $("plan-target").textContent = tr("正在解析原消息…"); };
+  sayPlan();
+  $("plan-body").replaceChildren();
+  $("plan-error").textContent = "";
+  dialog.oncancel = (e) => { if (cancel.disabled) e.preventDefault(); };
+  cancel.onclick = () => dialog.close();
+  dialog.showModal();
+  try {
+    const plan = await api(`/api/chat/messages/${m.id}/plan`, undefined, undefined, group);
+    const showPlan = () => {
+      $("plan-target").textContent = tr`消息 #${m.id} · 共 ${plan.tasks.length} 项，写入看板 ${plan.project}`;
+      $("plan-body").replaceChildren(...plan.tasks.map((t) => el("section", null,
+        el("strong", null, `${t.key} · ${t.title}`), el("p", null, tr`范围：${t.scope}`),
+        el("p", null, tr`验收标准：${t.acceptance}`),
+        el("span", { className: "muted" }, t.dependencies.length ? tr`阻塞 · 等待 ${t.dependencies.join(tr("、"))} 完成` : tr("待领取 · 无依赖")))));
+    };
+    showPlan();
+    $("plan-impl").value = planImplementer(plan.tasks);
+    const showUsage = () => {
+      syncReview("plan");
+      const row = plan.usage?.[$("plan-impl").value];
+      const box = $("plan-usage");
+      box.replaceChildren();
+      if (!row?.windows) return box.append(tr("额度未知 · ") + (trMsg(row?.error) || tr("暂无数据")));
+      box.append(tr("剩余 "));
+      for (const [key, label] of [["5h", tr("5 小时") + " "], ["weekly", ` · ${tr("每周")} `]]) {
+        const w = row.windows[key], n = w?.remaining;
+        const value = w?.expired ? tr("已重置，等待更新") : !Number.isFinite(n) ? tr`未知（${trMsg(w?.error) || tr("缺少窗口")}）`
+          : n > 0 && n < 1 ? "<1%" : n > 99 && n < 100 ? ">99%" : Math.floor(n) + "%";
+        const tag = el("b", null, value);
+        if (Number.isFinite(n) && n < 20) tag.style.color = n === 0 ? "var(--danger)" : "var(--warning)";
+        box.append(label, tag);
+      }
+      if (row.error) box.append(` · ${tr`本次查询失败：${trMsg(row.error)}`}`);
+      if (row.stale) box.append(tr(" · 可能过期"));
+    };
+    $("plan-impl").onchange = showUsage;
+    showUsage();
+    sayPlan = () => { showPlan(); showUsage(); };
+    $("plan-options").hidden = false;
+    ok.disabled = false;
+    ok.onclick = async () => {
+      if (ok.disabled) return;
+      ok.disabled = cancel.disabled = true;
+      try {
+        const body = planImportBody(plan.token);
+        const reviewer = $("plan-reviewer").value;
+        // 指定评审时先以手动任务导入，再逐项同时设置评审和开工，避免错误分工抢先启动。
+        const custom = reviewer !== "auto";
+        const res = await api(`/api/chat/messages/${m.id}/import`, custom ? { ...body, auto_start: false } : body, "POST", group);
+        const errors = [];
+        if (custom) for (const key of Object.values(res.ids)) {
+          try {
+            await api(`/api/auto/tasks/${key}/start`, { reviewer, implementer: body.implementer, auto_start: body.auto_start });
+          } catch (e) { errors.push(tr`${key}：${trMsg(e.message)}`); }
+        }
+        if (errors.length) {
+          $("plan-error").textContent = tr`已导入 ${Object.values(res.ids).join(tr("、"))}。以下任务请在卡片上重新设置分工和开工：${errors.join(tr("；"))}`;
+          cancel.disabled = false;
+          return;
+        }
+        const done = Object.entries(res.ids).map(([k, id]) => k + " → " + id).join(tr("、"));
+        showInfo(body.auto_start ? tr`已导入 ${done}，等待 ${body.implementer === "codex" ? "Codex" : "Claude"} 自动开工` : tr`已导入 ${done}`);
+        dialog.close();
+      } catch (e) {
+        $("plan-error").textContent = trMsg(e.message);
+        cancel.disabled = false;
+      }
+    };
+  } catch (e) {
+    sayPlan = () => { $("plan-target").textContent = tr`消息 #${m.id} 无法导入`; };
+    sayPlan();
+    $("plan-error").textContent = trMsg(e.message);
+  } finally { cancel.disabled = false; }
+}
+
+function applySearch(div) {
+  const k = $("search").value.trim().toLowerCase(), hit = !!k && div.dataset.text.includes(k);
+  div.classList.toggle("hidden", !!k && !hit);
+  if (div.fold && div.fold.hit !== hit) { div.fold.hit = hit; showFold(div); }  // 命中的文字可能在折叠部分里：展开，清空搜索后恢复
+}
+
+// ---------- 页面框架（首次加载时） ----------
+
+function isSession(g) {  // 项目会话（H5）：项目群 main 以外的 project 群
+  const main = S.main ?? (S.groups.find((x) => x.kind === "project") || {}).id;
+  return !!g && g.kind === "project" && g.id !== main;
+}
+
+function groupItem(g, sub) {  // 通用群和项目会话带「删除」按钮（点了先弹确认框）；项目群 main 没有删除入口
+  const general = g.kind === "general", named = general || isSession(g), say = requestSay("sessions");
+  return el("div", { className: "group-row" + (named ? " deletable" : "") },
+    el("a", { className: "group-item" + (g.id === S.group ? " active" : ""), href: local(`/chat?group=${encodeURIComponent(g.id)}`) },
+      el("div", { className: "gname" }, el("span", null, named ? g.name : S.project), el("span", null, general ? "" : `#${g.id}`)),
+      el("div", { className: "gsub" }, sub)),
+    named ? el("button", { className: say ? "gdel danger long" : "gdel danger", type: "button", title: general ? tr`删除通用群「${g.name}」` : tr`删除会话「${g.name}」`, disabled: !!say && requested("sessions"),
+      onclick: () => say ? requestOwner("sessions") : askDelete(g) }, say ? `${tr("删除")} · ${say}` : tr("删除")) : null);
+}
+
+function renderGroups() {  // 左栏群列表：首次加载和每次刷新时，列表有变化才重画
+  const key = JSON.stringify([S.groups, requestSay("sessions")]);
+  if (key === groupsKey) return;
+  groupsKey = key;
+  const general = S.groups.filter((x) => x.kind === "general");
+  $("general-list").replaceChildren(...(general.length ? general.map((x) => groupItem(x, tr`创建于 ${String(x.created_at || "").slice(0, 10)}`))
+                                                        : [el("div", { className: "sidebar-empty" }, tr("还没有通用群"))]));
+  $("project-list").replaceChildren(...S.groups.filter((x) => x.kind === "project").map((x) => groupItem(x, tr`${location.port || 80} · 本看板`)));
+}
+
+function frameTexts() {  // 标题、群列表、成员这些界面文字：首次加载和换语言时写
+  const g = S.groups.find((x) => x.id === S.group) || { id: S.group, name: S.group, kind: S.kind };
+  const general = S.kind === "general", session = isSession(g);
+  document.title = tr`RelayTern 群聊 · ${`${general ? g.name : S.project}${session ? ` · ${g.name}` : ""}`}`;
+  $("gtitle").textContent = $("gtitle").title = general ? g.name : session ? `${S.project} · ${g.name}` : `${S.project}`;
+  $("gkind").textContent = general ? tr("通用群") : session ? tr`项目会话 #${S.group} · 只读` : tr`项目群 #${S.group} · 只读`;
+  $("gkind").title = general ? tr("成员在空的专用目录里运行，不读取任何项目文件") : tr("成员在项目根目录里只读运行；改代码必须走任务");
+  $("notice").style.display = general ? "block" : "none";
+  $("delgroup").style.display = general || (!embedded && session) ? "" : "none";
+  $("delgroup").title = session ? tr("删除这个会话，连同它的聊天记录和附件") : tr("删除这个通用群，连同它的聊天记录和图片");
+  $("general-section").style.display = S.general ? "" : "none";
+  const hint = $("input").title = tr`@成员 提问或讨论。没有 @ 时 AI 不回复。可以粘贴或拖入图片（最多 ${maxImages()} 张，每张不超过 5 MB）`;
+  $("input").placeholder = EN ? tr`没有 @ 时 AI 不回复。图片最多 ${maxImages()} 张，每张不超过 5 MB` : hint;  // 整句英文在默认的一行里写不下：框里用短的，悬停看整句
+  renderGroups();
+  $("sidebar-note").textContent = S.general ? tr("通用群只在 RelayTern 自己的看板里提供；项目群在各项目自己的看板里。")
+                                            : tr("这个看板只有本项目的群。通用群只在 RelayTern 自己的看板里提供。");
+  $("comp-foot").textContent = tr`${general ? tr("通用群没有「转为任务」") : tr("图片只发给能看图的成员")} · Ctrl + Enter 发送`;
+  $("comp-foot").title = tr`${general ? tr("通用群没有「转为任务」") : tr("项目群里每条消息都可以「转为任务」")}。图片只发给能看图的成员，看不到的成员会收到说明。`;
+  $("mmode").textContent = general ? tr("对话模式") : tr("只读模式");
+  $("members").replaceChildren(...S.members.map((m) => {
+    const cmd = m.command || [], i = cmd.findIndex((a) => a === "--model" || a === "-m" || a.startsWith("--model="));
+    const name = m.model || (i < 0 ? "" : cmd[i].startsWith("--model=") ? cmd[i].slice(8) : cmd[i + 1]), model = name ? tr`模型 ${name}` : tr("默认模型");  // 没写 --model 时用 CLI 自己的默认模型
+    const desc = [cmd.slice(0, cmd[1] === "exec" ? 2 : 1).join(" ") + (cmd.includes("-p") ? " -p" : ""), model, tr("只读")].join(" · ");
+    const can = m.image === "none" ? el("span", { className: "can no", title: tr("它的 CLI 没有图片参数：只收到文字和「看不到图片」的说明") }, tr("● 看不到图"))
+                                   : el("span", { className: "can yes", title: m.image === "arg" ? tr("用官方图片参数传图") : tr("提示词里写图片路径，用 Read 读图") }, tr("● 可看图"));
+    return tint(el("div", { className: "member" }, el("div", { className: "avatar" }, avatar(m)),
+      el("div", null, el("div", { className: "mname" }, m.name, " ", can), el("div", { className: "mcmd" }, desc)),
+      el("div", { className: "mtime" }, tr`${m.timeout} 秒`)), m);
+  }));
+  const names = S.everyone || [], everyone = (EN && names.find((name) => !HAN.test(name))) || names[0] || "所有人";  // 几种写法都认：英文界面用 all
+  $("chips").replaceChildren(...[{ name: everyone, color: "" }, ...S.members].map((m) => {
+    const b = tint(el("button", { textContent: "@" + m.name }), m);
+    b.onclick = () => { const t = $("input"); t.value += (t.value && !t.value.endsWith(" ") ? " " : "") + "@" + m.name + " "; t.focus(); };
+    return b;
+  }));
+}
+
+function setupFrame() {
+  S.members.forEach((m) => (members[m.key] = m));
+  $("member-count").textContent = $("mcount").textContent = S.members.length;
+  frameTexts();
+  try { mode = localStorage.getItem(`nexus-chat-mode:${S.group}`) || "parallel"; } catch (e) { mode = "parallel"; }
+  setMode(mode);
+}
+
+function setMode(m) {  // 并行 / 接力：按群保存，默认并行
+  mode = m === "relay" ? "relay" : "parallel";
+  document.querySelectorAll("#mode button").forEach((b) => {
+    b.classList.toggle("on", b.dataset.mode === mode);
+    b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+  });
+  try { localStorage.setItem(`nexus-chat-mode:${S.group}`, mode); } catch (e) {}
+  if (S) renderInfo();
+}
+
+function renderInfo() {
+  const g = S.groups.find((x) => x.id === S.group) || {}, general = S.kind === "general";
+  if (embedded && general) window.parent.postMessage({ type: "nexus-mode", group: S.group, mode }, location.origin);  // V5 右栏「本群信息」的回复方式
+  const b = (t) => el("b", null, t), br = () => el("br");
+  $("ginfo").replaceChildren(tr("类型 "), b(general ? tr("通用群") : tr("项目群")), br(),
+    general ? tr`工作目录 ${S.workdir}（空目录）` : tr`工作目录 ${S.workdir}（项目根目录）`, br(), tr`图片存放 ${S.attachments}`, br(),
+    tr("RelayTern 工具 "), b(tr("只读")), tr("（NEXUS_CHAT=1）"), br(),
+    tr("回复方式 "), b(tr(mode === "relay" ? "接力" : "并行")), tr(" · 安全阀 "), b(String(S.max)), tr(" 条"),
+    ...(g.created_at ? [br(), tr`创建于 ${String(g.created_at).slice(0, 10)}`] : []));
+}
+
+function renderUsage() {  // 今日（本机时区）每个成员的 token 用量：只统计有用量数据的回复
+  const today = new Date().toDateString(), sum = {};
+  all.filter((m) => m.usage && new Date(m.timestamp).toDateString() === today).forEach((m) => {
+    sum[m.from] = (sum[m.from] || 0) + (Number(m.usage.input_tokens) || 0) + (Number(m.usage.output_tokens) || 0);
+  });
+  if (embedded && S.kind === "general") window.parent.postMessage({ type: "nexus-usage", group: S.group, sum }, location.origin);
+  const top = Math.max(1, ...Object.values(sum));
+  $("usage").replaceChildren(...S.members.map((m) => {
+    const bar = el("i");
+    bar.style.width = `${((sum[m.key] || 0) / top * 100).toFixed(1)}%`;
+    return tint(el("div", { className: "usage-row" }, el("div", { className: "ur" }, el("span", null, m.name),
+      el("span", null, sum[m.key] ? tok(sum[m.key]) : "-")), el("div", { className: "bar" }, bar)), m);
+  }));
+  $("usage-note").textContent = tr`一次 @所有人 = ${S.members.length} 次完整 CLI 调用；没有用量数据的回复不计入。`;
+}
+
+function renderStreak(n, max) {  // AI 连续发言计数：文字加格子，一格一条，看得出离自动暂停还差几条；上限超过 10 条时格子太长，只写数字
+  $("streak").textContent = `${n}/${max}`;
+  $("pips").replaceChildren(...Array.from({ length: max > 10 ? 0 : max }, (_, i) => el("i", { className: i < n ? "on" : "" })));
+  $("pill-streak").classList.toggle("warn", n >= max);
+}
+
+// ---------- 停在最新消息 ----------
+// 工作台切到别的页面时整个群聊不排版：高度都是 0，量不出是不是在底部，这时设置滚动位置也没有用。
+// 所以记住最后一次看得见时是不是停在底部，重新看得见时按它补一次；人往上翻着看历史时不动。
+let pinned = true, away = true;  // away：现在看不见，或刚看得见、还没补过
+
+function nearBottom() {
+  const log = $("log");
+  if (!log.clientHeight) away = true;
+  if (!away) pinned = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+  return pinned;
+}
+
+function toBottom() { const log = $("log"); log.scrollTop = log.scrollHeight; }
+
+function comeBack() {  // 重新看得见时调用；仍然看不见，或已经补过时什么都不做
+  if (!away || !$("log").clientHeight) return;
+  if (pinned) toBottom();
+  away = false;
+}
+$("log").addEventListener("scroll", nearBottom);
+
+// ---------- 刷新 ----------
+
+function renderStatus() {  // 输入框下面的摘要、排队和暂停，以及「暂停 / 继续」按钮
+  $("pause").textContent = S.paused ? tr("继续") : tr("暂停");
+  const queue = S.queue.map((k) => (members[k] || { name: k }).name);
+  const summary = S.running.filter((r) => r.phase === "summary").map((r) => r.name).join(tr("、"));
+  $("typing").textContent = [summary && tr`${summary} 正在整理摘要…`, queue.length ? tr`排队：${queue.join(tr("、"))}` : "", S.paused ? tr("已暂停") : ""].filter(Boolean).join(" · ");
+  $("typing").classList.toggle("paused", !!S.paused);
+}
+
+async function refresh() {
+  if (loading) { pending = true; return; }
+  loading = true;
+  try {
+    const s = await api(`/api/chat/state?after=${lastId}`);
+    const first = !S;
+    S = s;
+    if (first) setupFrame();
+    const atBottom = nearBottom();
+    fitFolds(s.messages.map((m) => { all.push(m); lastId = Math.max(lastId, m.id); return addMessage(m); }));
+    const typers = renderTypers(s.running);  // 正在回复的成员显示占位气泡，这里只写摘要、排队和暂停
+    if ((s.messages.length || typers) && (atBottom || first)) toBottom();
+    renderStatus();
+    renderStreak(s.streak, s.max);
+    renderGroups();
+    renderMe();
+    if (s.me) loadAsks();
+    renderInfo();
+    renderUsage();
+  } catch (e) {
+    showError(e.message);
+  } finally {
+    loading = false;
+    if (pending) { pending = false; refresh(); }
+  }
+}
+
+// ---------- 贴图：Ctrl+V 粘贴和从资源管理器拖入走同一套校验 ----------
+
+function sniff(bytes) {  // 与服务端 files.sniff 相同，只看文件头魔数（不信任文件名、扩展名和浏览器给的类型）
+  const s = String.fromCharCode(...bytes.slice(0, 12));
+  if (s.startsWith("\x89PNG\r\n\x1a\n")) return "image/png";
+  if (s.startsWith("\xff\xd8\xff")) return "image/jpeg";
+  if (s.startsWith("RIFF") && s.slice(8, 12) === "WEBP") return "image/webp";
+  return s.startsWith("GIF87a") || s.startsWith("GIF89a") ? "image/gif" : null;
+}
+
+async function readImage(file) {
+  const label = file.name ? tr`「${file.name}」` : tr("粘贴的内容");
+  if (file.size > MAX_BYTES) throw new Error(tr`${label} ${kb(file.size)}，超过 5 MB 的上限，请压缩或截小一些再加。`);
+  const buf = await file.arrayBuffer(), type = sniff(new Uint8Array(buf));
+  if (!type) throw new Error(tr`${label}不是 PNG、JPEG、WEBP 或 GIF 图片（按文件内容判断），没有加入。`);
+  const data = await new Promise((ok, bad) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result);
+    r.onerror = () => bad(new Error(tr`读取${label}失败，请重试。`));
+    r.readAsDataURL(new Blob([buf], { type }));  // 缩略图和提交的数据都按魔数判断出的类型
+  });
+  return { data, size: file.size };
+}
+
+async function addFiles(list) {  // 张数超过上限时提示「一次最多 N 张」，多出的不加入
+  const max = maxImages(), errors = [];
+  for (let i = 0; i < list.length; i++) {
+    let img = null;
+    try { img = images.length < max ? await readImage(list[i]) : null; } catch (e) { errors.push(e.message); continue; }
+    if (!img || images.length >= max) { errors.push(tr`一次最多 ${max} 张，多出的 ${list.length - i} 张没有加入。`); break; }
+    images.push(img);
+  }
+  renderPending();
+  showError(errors.join("\n"));
+}
+
+function renderPending() {
+  const max = maxImages();
+  $("pending").replaceChildren(...images.map((img, i) => el("div", { className: "tile" },
+    el("img", { alt: tr("待发送的图片"), src: img.data }), el("span", { className: "size" }, kb(img.size)),
+    el("button", { className: "del", title: tr("删除这张图"), onclick: () => { images.splice(i, 1); renderPending(); } }, "×"))),
+    ...(images.length && images.length < max ? [el("div", { className: "tile hint" }, tr("粘贴或拖入"), el("br"), tr`继续添加（${images.length}/${max}）`)] : []));
+}
+
+$("input").addEventListener("paste", (e) => {
+  const list = [...(e.clipboardData ? e.clipboardData.items : [])].filter((it) => it.kind === "file").map((it) => it.getAsFile()).filter(Boolean);
+  if (!list.length) return;  // 纯文字照常粘贴
+  e.preventDefault();
+  addFiles(list);
+});
+const hasFiles = (e) => !!e.dataTransfer && [...e.dataTransfer.types].includes("Files");
+const composer = document.querySelector(".composer");
+composer.addEventListener("dragover", (e) => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; composer.classList.add("drop"); } });
+composer.addEventListener("dragleave", (e) => { if (!composer.contains(e.relatedTarget)) composer.classList.remove("drop"); });
+composer.addEventListener("drop", (e) => {
+  composer.classList.remove("drop");
+  if (!hasFiles(e)) return;  // 拖入的是文字：照常插入
+  e.preventDefault();
+  addFiles([...e.dataTransfer.files]);
+});
+window.addEventListener("dragover", (e) => { if (hasFiles(e)) e.preventDefault(); });  // 拖到输入区以外：不让浏览器直接打开文件、离开群聊
+window.addEventListener("drop", (e) => { if (hasFiles(e)) e.preventDefault(); });
+
+async function send() {
+  const text = $("input").value.trim();
+  if (!text && !images.length) return;
+  $("send").disabled = true;
+  try {
+    await api("/api/chat/messages", { text, reply_to: replyTo, mode, images: images.map((i) => i.data) });
+    $("input").value = ""; images = []; renderPending(); setReply(null); showError(""); showInfo("");
+    toBottom();
+    refresh();
+  } catch (e) { showError(e.message); } finally { $("send").disabled = false; }
+}
+
+$("send").onclick = send;
+$("input").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } });
+$("cancelreply").onclick = () => setReply(null);
+$("error").onclick = () => showError("");
+$("search").addEventListener("input", () => {  // 搜索时隐藏时间分隔；「正在输入」气泡不参与搜索
+  $("log").classList.toggle("searching", !!$("search").value.trim());
+  const rows = [...document.querySelectorAll("#log > .msg")];
+  rows.forEach(applySearch);
+  // 藏着的消息量不了：搜索时补量没量过的，清空后全部重新量（搜索期间窗口宽度可能变过）
+  fitFolds($("search").value.trim() ? rows.filter((d) => d.fold && !d.fold.rows) : rows);
+});
+$("log").addEventListener("focusin", (e) => {  // 用 Tab 键走到折叠部分里的链接：展开，否则看不到焦点在哪
+  const div = e.target.closest(".msg"), f = div && div.fold;
+  if (!f || !f.long || f.open || f.hit || !f.body.contains(e.target) || !e.target.matches(":focus-visible")) return;
+  f.open = true;
+  f.body.scrollTop = 0;
+  showFold(div);
+});
+document.querySelectorAll("#mode button").forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
+$("pause").onclick = () => api(`/api/chat/${S && S.paused ? "resume" : "pause"}`, {}).then(refresh, (e) => showError(e.message));
+$("stop").onclick = () => api("/api/chat/stop", {}).then(refresh, (e) => showError(e.message));
+function newGroup(kind, ask) {
+  createDialog(kind === "general" ? trKey("新建通用群") : trKey("新建会话"), ask, null, async name => {
+    const g = await api("/api/chat/groups", { name, kind });
+    location.href = local(`/chat?group=${encodeURIComponent(g.id)}`);
+  });
+}
+$("newgroup").onclick = () => newGroup("general", trKey("新通用群的名字（可以用中文，最多 30 个字）："));
+$("newsession").onclick = () => newGroup("project", trKey("新会话的名字（可以用中文，最多 30 个字）："));
+
+// ---------- 删除通用群：先弹页面内确认框，点「确认删除」才调用删除接口（DELETE /api/chat/groups?group=<id>） ----------
+
+function showDelError(msg) { $("del-error").textContent = msg || ""; $("del-error").style.display = msg ? "block" : "none"; }
+
+function askDelete(g) {  // 左栏的「删除」和中栏的「删除群」都走这里：通用群和项目会话；项目群 main 不打开确认框（接口也会拒绝）
+  if (!g || !(g.kind === "general" || isSession(g)) || busy) return;
+  deleting = g;
+  sayDelete(g);
+  showDelError("");
+  if (!$("del-dialog").open) $("del-dialog").showModal();
+  $("del-cancel").focus();  // 默认焦点在「取消」：误按回车不会删除
+}
+
+function sayDelete(g) {
+  const general = g.kind === "general";
+  $("del-title").textContent = general ? tr("删除通用群") : tr("删除会话");
+  $("del-kind").textContent = general ? tr("通用群") : tr("会话");
+  $("del-warn").textContent = general ? tr("聊天记录和图片将被永久删除，无法恢复。") : tr("聊天记录和附件会一起删除，无法恢复。");
+  $("del-name").textContent = g.name;
+}
+
+function cancelDelete() {  // 取消、Esc、点遮罩：什么都不删；删除请求进行中时不关
+  if (busy) return;
+  deleting = null;
+  if ($("del-dialog").open) $("del-dialog").close();
+}
+
+function afterDelete(groups, gid) {  // 删除当前打开的群后去哪：下一个同类的群（它是最后一个就去上一个），一个不剩就回项目群
+  const kind = (groups.find((x) => x.id === gid) || {}).kind || "general";
+  const general = groups.filter((x) => x.kind === kind && (kind === "general" || isSession(x))), i = general.findIndex((x) => x.id === gid);
+  const next = [general[i + 1], general[i - 1]].find((x) => x && x.id !== gid);
+  return next ? local(`/chat?group=${encodeURIComponent(next.id)}`) : local("/chat");
+}
+
+async function confirmDelete() {
+  const g = deleting;
+  if (!g || busy) return;
+  busy = true;
+  $("del-ok").disabled = $("del-cancel").disabled = true;
+  $("del-ok").textContent = tr("删除中…");
+  try {
+    await api("/api/chat/groups", undefined, "DELETE", g.id);  // 群 id 只放在 URL 里，服务端校验格式、登记和类型
+    busy = false;
+    cancelDelete();
+    if (g.id === S.group && embedded) {
+      window.parent.postMessage({ type: "nexus-deleted", group: g.id }, location.origin);
+      return;
+    }
+    if (g.id === S.group) { location.href = afterDelete(S.groups, g.id); return; }
+    S.groups = S.groups.filter((x) => x.id !== g.id);
+    renderGroups();
+    showInfo(g.kind === "general" ? tr`已删除通用群「${g.name}」。` : tr`已删除会话「${g.name}」。`);
+    refresh();
+  } catch (e) {
+    showDelError(trMsg(e.message));  // 失败时群仍然保留，确认框不关，可以重试或取消
+  } finally {
+    busy = false;
+    $("del-ok").disabled = $("del-cancel").disabled = false;
+    $("del-ok").textContent = tr("确认删除");
+  }
+}
+
+$("delgroup").onclick = () => denied("sessions") ? requestOwner("sessions") : askDelete(S && S.groups.find((x) => x.id === S.group));
+$("del-cancel").onclick = cancelDelete;
+$("del-ok").onclick = confirmDelete;
+$("del-dialog").addEventListener("cancel", (e) => { e.preventDefault(); cancelDelete(); });  // Esc
+$("del-dialog").addEventListener("close", () => { if (!busy) deleting = null; });
+$("del-dialog").addEventListener("click", (e) => { if (e.target === $("del-dialog")) cancelDelete(); });  // 点确认框外的遮罩
+
+// ---------- 事件流 ----------
+// 标签页看不见时关掉，把连接让给别的标签页（浏览器对同一地址一般最多六条）；重新看得见时马上重连，由连上后的 hello 补读一次。
+let stream = null, retryTimer = 0, behind = false;  // behind：重新看得见以后还没读过
+let sayConn = null;  // 换语言时重写连接状态
+function showConn(state, dot, zh, ...args) {
+  $("pill-conn").className = `pill ${state}`; $("conn-dot").className = `dot ${dot}`;
+  sayConn = () => { $("conn").textContent = tr(zh, ...args); };
+  sayConn();
+}
+function connect() {
+  clearTimeout(retryTimer);
+  if (stream || document.hidden || api.expired) return;
+  const es = stream = new EventSource(q("/api/chat/stream"));
+  es.onmessage = () => {
+    if (es !== stream) return;
+    showConn("online", "ok", "看板在线 · {0}", location.port || 80);
+    behind = false;
+    refresh();
+  };
+  es.onerror = () => {
+    if (es !== stream) return;
+    showConn("offline", "err", "连接断开，正在重连…");
+    if (es.readyState === EventSource.CLOSED) {  // 服务端拒绝（不是断线）时浏览器不会自动重连
+      stream = null;
+      es.close();
+      retryTimer = setTimeout(connect, 5000);
+      behind = true;  // 事件流不给原因：重新读一次，是登录过期就停下
+    }
+    catchUp();
+  };
+}
+function catchUp() { if (behind) { behind = false; refresh(); } }  // 等不到 hello（报错，或 2 秒没有回应）时照常补读
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    clearTimeout(retryTimer);
+    stream?.close();
+    stream = null;
+  } else if (!stream) {
+    behind = true;
+    setTimeout(catchUp, 2000);
+    connect();
+  }
+});
+connect();
+
+// 消息区宽度变化（拖窗口、收起左右栏、从别的页面切回来）或字号变化后，每行放得下的字不同：重新量要不要折叠
+let fitTimer = 0, fitWidth = 0;
+function refitLater() {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(() => {
+    comeBack();
+    const atBottom = nearBottom();
+    fitFolds([...$("log").children]);
+    if (atBottom) toBottom();
+  }, 80);
+}
+new ResizeObserver(() => {
+  comeBack();
+  if ($("log").clientWidth === fitWidth) return;
+  fitWidth = $("log").clientWidth;
+  refitLater();
+}).observe($("log"));
+window.addEventListener("message", (e) => {  // 外观变了，或工作台切走、切回来（visible）。看不见期间来的消息没量过，切回来也要重新量
+  if (e.origin !== location.origin || e.source !== window.parent || e.data?.type !== "nexus-theme") return;
+  if (e.data.visible === false) away = true;
+  else comeBack();
+  refitLater();
+});
+refresh();
+
+// 换语言：嵌在工作台里时听它的；独立打开时跟着别的标签页里的选择变
+if (embedded) window.addEventListener("message", (e) => {
+  if (e.origin === location.origin && e.source === window.parent && e.data?.type === "nexus-lang" && ["zh", "en"].includes(e.data.lang)) setLang(e.data.lang);
+});
+else window.addEventListener("storage", (e) => { if (e.key === "nexus:lang") setLang(savedLang()); });
+if (savedLang() === "en") {
+  setLang("en");
+  setTimeout(() => { delete document.documentElement.dataset.wait; }, 3000);
+}
+</script>
+</body>
+</html>

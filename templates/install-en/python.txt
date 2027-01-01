@@ -1,0 +1,3 @@
+Not installed: Python was not found, or it does not run. RelayTern needs Python 3.12 or later.
+Download it from https://www.python.org/downloads/windows/ and install it. If the installer shows "Add python.exe to PATH", tick it.
+Then close this window and double-click install.bat again.

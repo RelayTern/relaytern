@@ -1,0 +1,66 @@
+# AI Nexus 自动流转配置（T-014，含安全返工）。放到 <项目>/.nexus/auto.toml 并提交；只由人维护，agent 只读。
+# 在看板上打开「自动流转」开关时读入（改完、提交后关掉再打开开关即可生效，不用重启看板）。
+# 自动流转做这几件事：任务进入 review 后调起评审方；评审 fail 或全量测试失败退回 todo 后调起原实现方返工；新建时勾选了「创建后自动开工」的任务
+# 由所选实现方（Claude / Codex）做第一次实现，用 implement 命令和 .nexus/auto/first.md 模板（T-021）。approve 后停下等你确认；
+# 配置了下面的 [tests] 时，approve 后先自动运行一次全量测试，通过了再等你确认。
+# 没勾选的任务，第一次实现仍由人工启动。被调起的 CLI 在项目根目录运行，用自己的 MCP 配置（NEXUS_AGENT）领取和提交任务。
+
+[auto]
+max_rounds = 3          # 每个任务最多自动评审几轮（一轮 = 一次自动评审，以及它之前的一次返工或第一次实现），超过就暂停该任务等你决定
+daily_runs = 12         # 每天（本机日期）最多自动调用几次（评审、返工和第一次实现都算），达到后整体暂停到第二天
+# first_max_used_percent = 100  # 默认 100（不限制），可填 0 到 100 的整数。例如填 50，会员五小时额度已用超过 50% 时，第一次自动实现等到重置。返工、评审和 API 接入不受影响。
+# claude_auto_compact_window = 200000  # Claude Code 自动压缩上下文时使用的窗口大小，默认 200000 个 token，适用于自动流转、群聊和 API 接入测试。
+reviewer_order = ["codex", "claude", "agy"]   # 评审方的优先顺序：取第一个不是实现方、没被标记限流、找得到命令的
+
+# 受保护路径（相对项目根目录；以 / 结尾的是目录）。每次调起 CLI 之前和 CLI 退出之后，调度器都用 git 对照 HEAD 检查这些路径：
+# 修改、删除、暂存、未跟踪和被 .gitignore 忽略的文件、assume-unchanged / skip-worktree 标记都算改动；运行期间 HEAD 也不能变。
+# 有任何改动就暂停自动流转，在看板写明具体文件，不再调起。所以这些文件改完要先提交，被忽略的本地文件也一样。
+# 只有 .claude/settings.local.json（Claude Code 在这台电脑上的设置）不同：自动调起的 Claude 不读它，调起之前就有的不影响；运行期间它变了照样暂停。
+# 下面这些基础路径写死在代码里（nexus/auto/scheduler.py 的 BASE），不可移除：.mcp.json、.codex/、.claude/、.agents/、
+# .nexus/chat.toml、.nexus/auto.toml、.nexus/auto/、.nexus/notify.toml、.nexus/CONFIRMED.md、AGENTS.md、CLAUDE.md。protected 只能在此基础上追加。
+protected = ["templates/auto/"]
+
+# 全量测试（T-068）：默认不配置，测试仍由你在提交前运行，评审只看代码。去掉下面几行的注释就改为评审通过后自动运行，任务卡片上
+# 也会出现「运行全量测试」按钮。测试代码由 agent 编写、经另一家评审后在本机运行：sandbox = true 时在沙箱里运行，没写就是以你的用户权限直接运行。
+# 沙箱（T-122）只能写工作目录和临时文件夹，读不到你的其他文件，不能联网。需要本机装有 codex（只用它的沙箱，不调用模型、不占额度）和主目录的 .venv；
+# 沙箱启动不了或自检没通过时测试不运行、任务暂停，不会改用没有沙箱的方式。体检也按这里的设置运行；自动调起的 Claude 做实现时，也只能在任务目录里
+# 用沙箱跑测试，.claude/settings.json 里放行 pytest 的规则对它不起作用（T-123）。写了 sandbox = true 时另有两个可选项：
+#   read = ["D:/data/fixtures"]：沙箱里额外能读（不能写）的目录，绝对路径；不能是整个磁盘，也不能包含用户目录和 Nexus 的数据目录
+#   outside = [".venv/Scripts/python.exe", "-m", "pytest", "-q", "-m", "outside"]：确实不能在沙箱里跑的测试，沙箱里的通过以后在沙箱外以你的用户权限
+#   另跑这一条；上面的 command 要自己排除它们。页面会标明「部分在沙箱外」
+# 命令是参数列表，不经过 shell，在项目根目录运行；带目录的程序按项目根目录解析，裸名称只在 PATH 里找，不能是 .cmd / .bat。
+# pytest 退出码 1、2 算测试失败，退回返工；超时、启动不了、没有收集到测试、其他退出码只暂停任务。改完要提交，再重新打开开关。
+# （以前写在 [auto] 里的 test_command / test_timeout_sec 已移除，写了开关会打不开。）
+# [tests]
+# command = [".venv/Scripts/python.exe", "-m", "pytest", "-q"]
+# timeout_sec = 1200      # 超过就结束整个进程树并暂停该任务
+# sandbox = true          # 在沙箱里运行；删掉这一行就没有隔离
+
+# 每个 agent：timeout_sec 单次调用超时（秒，超时结束整个进程树并暂停该任务）；review / implement 是评审、返工时的命令。
+# 命令用群聊的只读白名单校验（nexus/chat/config.py 的 readonly_problem）：评审方的限制与项目群完全相同——
+# Claude 必须带 --permission-mode default、--disallowedTools Edit Write NotebookEdit Bash、--strict-mcp-config；
+# Codex 必须是 --sandbox read-only；Antigravity 必须是 --mode plan。返工方只多允许写文件：Claude --permission-mode acceptEdits
+# （仍须 --strict-mcp-config），Codex --sandbox workspace-write。Antigravity 只能当评审方，不能写 implement。
+# Claude 带 --strict-mcp-config 时由调度器追加 --mcp-config=.mcp.json（受保护）；本机版本支持时另追加 --setting-sources user,project。不用写在这里。
+# 提示词通过 stdin 传入；agy 用 -p={prompt} 通过参数传入。
+# 模型：没有写，用各家命令行工具自己的默认模型。要指定，就在 implement 和 review 里各加上 "--model", "模型名"：
+# Claude 加在 "--effort" 前面，Codex 加在第一个 "-c" 前面，Antigravity 加在 "-p={prompt}" 前面。
+
+[agents.claude]
+timeout_sec = 1800
+implement = ["claude", "-p", "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits", "--strict-mcp-config",
+             "--effort", "high"]
+review = ["claude", "-p", "--output-format", "stream-json", "--verbose", "--permission-mode", "default",
+          "--disallowedTools", "Edit", "Write", "NotebookEdit", "Bash", "--strict-mcp-config",
+          "--effort", "high"]
+
+[agents.codex]
+timeout_sec = 1800
+implement = ["codex", "exec", "--json", "--sandbox", "workspace-write",
+             "-c", "model_reasoning_effort=high", "-c", "mcp_servers.nexus.default_tools_approval_mode=approve", "-"]
+review = ["codex", "exec", "--json", "--sandbox", "read-only",
+          "-c", "model_reasoning_effort=high", "-c", "mcp_servers.nexus.default_tools_approval_mode=approve", "-"]
+
+[agents.agy]
+timeout_sec = 900
+review = ["agy", "--output-format", "json", "--mode", "plan", "-p={prompt}"]

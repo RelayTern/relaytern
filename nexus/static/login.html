@@ -1,0 +1,99 @@
+<!doctype html>
+<!-- 登录页（T-134）：地址是 /login#<登录码> 时自动登录；其他情况说明怎么打开看板，也可以输入专用密钥登录（T-135）。带登录码时只显示「正在登录…」，没登录成才显示整页（T-139）。不加载任何外部资源，不显示登录码。 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 RelayTern 接力燕鸥</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 64 64'%3E%3Cstyle%3E.b{fill:%236a4bdc}.k{fill:%23ef7d3b}@media (prefers-color-scheme:dark){.b{fill:%23c3b5ff}.k{fill:%23ff9d62}}%3C/style%3E%3Cpath class='b' fill-rule='evenodd' d='M3.6 57.5 L9.9 21.8 C11.7 11.6 18.6 6 28.6 6 H32 C42.6 6 48.4 12.4 47 22 C45.9 29.4 41.2 34.4 34.4 36.2 L49.4 57.5 H36 L23 38.2 H19.6 L16.2 57.5Z M30.8 15.7 A5.3 5.3 0 1 0 30.8 26.3 A5.3 5.3 0 1 0 30.8 15.7Z'/%3E%3Cpath class='k' d='M50.6 15.4 L63.6 20.8 L49.8 26.2 C51.1 22.8 51.4 19 50.6 15.4Z'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: light dark; --bg: #ffffff; --card: #f2f3f5; --text: #23272e; --muted: #545b66; --heading: #0f1216; --danger: #ab1e27; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1a1c20; --card: #25282d; --text: #e2e5e9; --muted: #a8aeb8; --heading: #f8f9fa; --danger: #ff9a96; }
+  }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--text);
+         font: 15px/1.7 system-ui, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  main { box-sizing: border-box; width: min(480px, calc(100vw - 32px)); padding: 32px; border-radius: 12px; background: var(--card); }
+  h1 { margin: 0 0 12px; font-size: 20px; color: var(--heading); }
+  p { margin: 8px 0 0; }
+  #error { color: var(--danger); }
+  #error:empty { display: none; }
+  .mut { font-size: 13px; color: var(--muted); }
+  form { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--muted); }
+  label { display: block; }
+  form div { display: flex; gap: 8px; margin-top: 8px; }
+  input { flex: 1; min-width: 0; box-sizing: border-box; padding: 6px 10px; border: 1px solid var(--muted); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+  #busy, .signing main > * { display: none; }
+  .signing main > #busy { display: block; margin: 0; }
+  button { padding: 6px 16px; border: 1px solid var(--muted); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer; }
+</style>
+<script>
+"use strict";
+function codeInUrl() { return location.pathname === "/login" ? location.hash.slice(1) : ""; }
+function signing(on) { document.documentElement.className = on ? "signing" : ""; }  // on：整页只剩「正在登录…」
+signing(!!codeInUrl());  // 写在 <head> 里：页面第一次画出来之前就定好，不会闪出输入框
+// 界面语言（T-150），规则和看板（v5.html）相同：先看这个浏览器里的选择，再看浏览器的语言，中文以外都用英文
+const EN = {};  // 中文 → 英文。没登录的人读不到 /en.json，所以由后台（nexus/auth.py）发出页面时填进这里
+function wantsEnglish() {
+  let saved = null;
+  try { saved = localStorage.getItem("nexus:lang"); } catch { /* 读不到时按浏览器的语言 */ }
+  return ["zh", "en"].includes(saved) ? saved === "en" : !/^zh\b/i.test(globalThis.navigator?.language || "zh");
+}
+const english = wantsEnglish();
+function tr(zh, ...args) { return ((english && EN[zh]) || zh).replace(/\{(\d+)\}/g, (same, i) => args[i] ?? same); }  // 找不到英文时显示中文
+</script>
+</head>
+<body>
+<main>
+  <p id="busy" role="status">正在登录…</p>
+  <h1>登录 RelayTern 接力燕鸥</h1>
+  <p id="error" role="alert"></p>
+  <p id="how">请双击 RelayTern 安装目录里的 start-nexus.bat，浏览器会自动登录并打开看板，不用输入任何东西。</p>
+  <p class="mut">用窗口方式启动时，请打开窗口里显示的链接。每个链接 60 秒内有效，只能用一次。</p>
+  <form id="key-form" autocomplete="off">
+    <label for="key">用专用密钥登录</label>
+    <div><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="nxk_…"><button>登录</button></div>
+    <p class="mut">密钥由本人在看板的设置页生成。登录后，页面顶栏会一直显示这个密钥的名字。</p>
+  </form>
+</main>
+<script>
+"use strict";
+if (english) {  // 页面里写好的文字都是界面文字，逐段换掉
+  document.documentElement.lang = "en";
+  document.title = tr(document.title);
+  for (const e of document.querySelectorAll("main *"))
+    for (const n of e.childNodes) if (n.nodeType === 3 && n.data.trim()) n.data = tr(n.data.trim());
+}
+async function submit(body) {  // body：{ code } 登录码，或 { key } 专用密钥
+  const how = document.getElementById("how"), say = how.textContent;
+  how.textContent = tr("正在登录…");
+  let problem = "";
+  try {
+    const res = await fetch("/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      signal: AbortSignal.timeout(15000) });  // 一直没有回应也算没登录成，不停在「正在登录…」
+    if (res.ok) return location.replace("/");
+    const why = english && res.headers?.get("X-English");  // 原因的英文，由后台放在回应头里（T-152）
+    problem = why ? JSON.parse(why) : (await res.json().catch(() => ({}))).error || tr("登录失败（HTTP {0}）", res.status);
+  } catch { problem = tr("连不上看板，请双击 start-nexus.bat 重新打开"); }
+  how.textContent = say;
+  document.getElementById("error").textContent = problem;
+  signing(false);  // 登录成功时不恢复：接着就打开看板
+}
+async function login() {
+  const code = codeInUrl();
+  if (!code) return;
+  signing(true);
+  history.replaceState(null, "", "/login");  // 登录码不留在地址栏和历史记录里
+  await submit({ code });
+}
+document.getElementById("key-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const box = document.getElementById("key"), key = box.value.trim();
+  box.value = "";  // 密钥不留在页面里
+  if (key) submit({ key });
+});
+window.addEventListener("hashchange", login);  // 在已经打开的登录页里粘贴新链接时，页面不会重新加载
+login();
+</script>
+</body>
+</html>

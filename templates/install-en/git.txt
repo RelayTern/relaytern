@@ -1,0 +1,3 @@
+Not installed: Git was not found, or it does not run.
+Download Git for Windows from https://git-scm.com/downloads/win and install it. The default options are fine.
+Then close this window and double-click install.bat again.

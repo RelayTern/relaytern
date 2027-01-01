@@ -1,0 +1,3 @@
+没有装好：找不到 Git，或者它运行不了。
+请到 https://git-scm.com/downloads/win 下载并安装 Git for Windows，安装时的选项用默认的就行。
+装好以后关掉这个窗口，再双击一次 install.bat。

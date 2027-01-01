@@ -1,0 +1,3 @@
+Not installed: .venv could not be created in the install folder. The reason is shown above.
+Check that the disk has free space, that you can create files in this folder, and that your security software is not blocking it.
+Then, if there is a .venv folder in the install folder, delete it first and double-click install.bat again.

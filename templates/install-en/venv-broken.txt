@@ -1,0 +1,2 @@
+Not installed: the install folder already has a .venv, but it does not work. The last install may not have finished, its Python may be too old, or that Python may have been uninstalled.
+install.bat did not change it. Close the board if it is running, delete the .venv folder in the install folder yourself, then double-click install.bat again to create a new one.

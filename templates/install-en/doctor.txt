@@ -1,0 +1,2 @@
+RelayTern is installed, but the environment check did not pass, so you were not asked whether to start the board.
+Fix the items above as described, then double-click install.bat again.
