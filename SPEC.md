@@ -56,6 +56,7 @@ agent 的身份只来自 NEXUS_AGENT。任何 MCP 工具的参数都不接受身
 - web.py + static/v5.html：看板。web.py 不超过 370 行，hub.py 不超过 375 行（都按 2026-12-29 人工确认的「安装和首次使用向导」）
 - install.bat + templates/install/、templates/install-en/：安装脚本和它的中文、英文说明（T-145、T-152），见第 8 节「安装」
 - tests/：测试
+- scripts/export_public.py（T-128、T-160）按白名单从已提交的 HEAD 导出公开版本，不带提交历史。docs/ 下只导出测试要读的 docs/design/relaytern-logo.svg、docs/design/v6-final.md 和中英文 README 引用的三张截图 docs/images/relaytern-task.png、docs/images/relaytern-review.png、docs/images/relaytern-chat.png，逐个文件列入白名单。
 ## 12. 群聊扩展
 目的：让人和三家 CLI 在群里讨论、设计和审查（项目群），或者聊任何话题（通用群）。只由人发消息触发，不参与第 5 节的任务状态机。群聊成员一律只读，改代码必须走 nexus 任务。永远不加定时触发或后台触发。
 

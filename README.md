@@ -10,6 +10,20 @@ RelayTern 让 Claude Code、Codex CLI 和 Antigravity CLI 在你自己的电脑�
 
 内部代号是 nexus，所以命令和文件夹还用这个名字。
 
+## 界面
+
+一个任务从创建到确认。Claude 写，Codex 评审，人打回，Claude 返工，Codex 再评审，最后由你确认。
+
+<img src="docs/images/relaytern-task.png" width="640" alt="温度转换器任务的时间线显示两轮评审已完成，正在等待你确认">
+
+提交之前，逐个文件看改动。
+
+![左侧文件列表选中了 convert.py，右侧显示新增的温度转换代码](docs/images/relaytern-review.png)
+
+在群聊里同时问两家。
+
+![Claude 和 Codex 分别回答温度转换器应该测试哪些边界情况](docs/images/relaytern-chat.png)
+
 ## 适合谁
 
 适合：

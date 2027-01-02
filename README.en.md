@@ -12,6 +12,20 @@ The internal code name is nexus, so commands and folders still use that name.
 
 Button and page names in curly quotes are the ones you see on the English board. [SPEC.md](SPEC.md) and the comments in the code are only available in Chinese for now.
 
+## What it looks like
+
+Follow a task from creation to approval. Claude writes the code, Codex reviews it, and you send it back. Claude revises the code, Codex reviews it again, and you give final approval.
+
+<img src="docs/images/relaytern-task.png" width="640" alt="The temperature converter task timeline shows two rounds of review complete and the task awaiting your approval">
+
+Review the changes one file at a time before you commit.
+
+![The file list on the left has convert.py selected, and the diff on the right shows the new temperature conversion code](docs/images/relaytern-review.png)
+
+Ask both tools at once in the group chat.
+
+![Claude and Codex each suggest edge cases to test in the temperature converter](docs/images/relaytern-chat.png)
+
 ## Who it is for
 
 A good fit if you:
